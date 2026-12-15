@@ -815,7 +815,7 @@ nx.addEventListener('click',function(){go(1);});
 var sx=0,dx=0,on=false,mv=false,st=0;
 rail.addEventListener('pointerdown',function(e){on=true;mv=false;sx=e.clientX;dx=0;st=Date.now();cards[i].style.transition='none';try{rail.setPointerCapture(e.pointerId)}catch(x){}});
 rail.addEventListener('pointermove',function(e){if(!on)return;dx=e.clientX-sx;if(Math.abs(dx)>8)mv=true;var f=cards[i];f.style.transform='translate3d('+dx+'px,'+(Math.abs(dx)*.04)+'px,0) rotate('+(dx*.025)+'deg)';f.style.opacity=String(1-Math.min(Math.abs(dx)/900,.2));});
-function up(){if(!on)return;on=false;cards[i].style.transition='';var dt=Date.now()-st,v=dt>0?Math.abs(dx)/dt:0,steps=(v>1.0&&Math.abs(dx)>40)?2:1;if(Math.abs(dx)>70){if(dx<0){go(steps)}else{go(-steps)}}else{paint()}}
+function up(){if(!on)return;on=false;cards[i].style.transition='';var dt=Date.now()-st,v=dt>0?Math.abs(dx)/dt:0,steps=(v>1.6&&Math.abs(dx)>90)?2:1;if(Math.abs(dx)>70){if(dx<0){go(steps)}else{go(-steps)}}else{paint()}}
 rail.addEventListener('pointerup',up);rail.addEventListener('pointercancel',up);rail.addEventListener('pointerleave',up);
 rail.addEventListener('click',function(e){if(mv){e.stopPropagation();e.preventDefault();mv=false;}},true);
 rail.tabIndex=0;
