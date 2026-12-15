@@ -85,8 +85,8 @@ body.en .pdf-ar{display:none}
 @keyframes fl2{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(4%,-3%,0) scale(1.06)}}
 .hero-in{display:grid;grid-template-columns:1.18fr .82fr;gap:52px;align-items:center;width:min(100% - 44px,var(--max));margin-inline:auto}
 .hero h1{font-size:clamp(46px,7.4vw,96px);line-height:.96;font-weight:900;margin:18px 0 0}
-.hero h1 em{font-style:normal;color:var(--or);position:relative;display:inline-block}
-.hero h1 em::after{content:"";position:absolute;inset-block-end:.01em;inset-inline:-.03em;height:.085em;background:linear-gradient(90deg,var(--or),rgba(255,102,24,.35));border-radius:100px;z-index:-1;transform:rotate(-1.2deg) skewX(-8deg)}
+.hero h1 em{font-style:normal;color:var(--or);position:relative;display:inline-block;padding-bottom:.1em}
+.hero h1 em::after{content:"";position:absolute;inset-block-end:0;inset-inline:-.03em;height:.07em;background:linear-gradient(90deg,var(--or),rgba(255,102,24,.35));border-radius:100px;z-index:-1;transform:rotate(-1.2deg) skewX(-8deg)}
 .role{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
 .role span{border:1px solid var(--line2);border-radius:100px;padding:6px 14px;font-size:13px;font-weight:700;color:#d3c7b8;font-family:var(--d)}
 .lead{margin-top:22px;font-size:17px;line-height:1.85;color:#c6bbac;max-width:52ch}
@@ -658,6 +658,26 @@ html{scroll-behavior:auto}
 
 <script>
 (function(){
+  var LSKEY='arb_portfolio_edits_v1', store={set:{},del:[]};
+  try{var r=localStorage.getItem(LSKEY); if(r){var p=JSON.parse(r); if(p&&p.set)store=p;}}catch(e){}
+  function pathOf(el){var out=[];while(el&&el.nodeType===1&&el!==document.body){var i=0,s=el;while((s=s.previousElementSibling))i++;out.unshift(el.tagName.toLowerCase()+'['+i+']');el=el.parentElement}return out.join('>')}
+  function byPath(p){try{return document.querySelector(p.replace(/\[(\d+)\]/g,function(m,n){return ':nth-child('+(+n+1)+')'}))}catch(e){return null}}
+  window.__arbStore={
+    get:function(){return store},
+    set:function(k,v){store.set[k]=v;this.save();},
+    del:function(k){if(store.del.indexOf(k)<0)store.del.push(k);this.save();},
+    undel:function(k){var i=store.del.indexOf(k);if(i>-1)store.del.splice(i,1);this.save();},
+    save:function(){try{localStorage.setItem(LSKEY,JSON.stringify(store))}catch(e){}},
+    clear:function(){try{localStorage.removeItem(LSKEY)}catch(e){} store={set:{},del:[]};},
+    pathOf:pathOf,byPath:byPath,
+    count:function(){return Object.keys(store.set).length+store.del.length}
+  };
+  Object.keys(store.set||{}).forEach(function(p){var el=byPath(p); if(el) el.innerHTML=store.set[p];});
+  (store.del||[]).forEach(function(p){var el=byPath(p); if(el) el.remove();});
+})();
+</script>
+<script>
+(function(){
   var T=document.querySelectorAll('[data-en]');
   T.forEach(function(el){el.setAttribute('data-ar',el.innerHTML);});
   var EN=false;
@@ -802,6 +822,7 @@ html{scroll-behavior:auto}
     if(!el)return;
     var key=document.body.classList.contains('en')?'data-en':'data-ar';
     el.setAttribute(key,el.innerHTML);
+    if(window.__arbStore)window.__arbStore.set(window.__arbStore.pathOf(el),el.innerHTML);
   }
   function buildBar(){
     if(bar)bar.remove();
@@ -811,9 +832,11 @@ html{scroll-behavior:auto}
       +'<button type="button" data-a="undo">تراجع</button>'
       +'<button type="button" data-a="del" class="dan">امسح المحدد</button>'
       +'<button type="button" data-a="dup">أضف سطر</button>'
+      +'<button type="button" data-a="share">شارك التعديل</button>'
       +'<button type="button" data-a="tok">التوكن</button>'
       +'<button type="button" data-a="dl">نزّل HTML</button>'
       +'<button type="button" data-a="pub" class="pri">انشر على الموقع</button>'
+      +'<button type="button" data-a="reset" class="dan">مسح المحفوظ</button>'
       +'<button type="button" data-a="exit">خروج</button>';
     document.body.appendChild(bar);
     bar.addEventListener('click',function(e){
@@ -822,6 +845,8 @@ html{scroll-behavior:auto}
       if(a==='undo')doUndo();
       if(a==='del')doDel();
       if(a==='dup')doDup();
+      if(a==='share')shareEdit();
+      if(a==='reset')resetAll();
       if(a==='tok')askTok();
       if(a==='dl')download();
       if(a==='pub')publish();
@@ -831,7 +856,7 @@ html{scroll-behavior:auto}
   function doUndo(){
     var last=undo.pop();
     if(!last){toast('مفيش حاجة أتراجع عنها');return;}
-    if(last.type==='remove'){last.parent.insertBefore(last.node,last.next||null);}
+    if(last.type==='remove'){last.parent.insertBefore(last.node,last.next||null);if(window.__arbStore)window.__arbStore.undel(window.__arbStore.pathOf(last.node));}
     if(last.type==='html'){last.node.innerHTML=last.html;}
     toast('تم التراجع');
   }
@@ -840,6 +865,7 @@ html{scroll-behavior:auto}
     var block=sel.closest('article,li.vcard,.cert,.tl-item,.stat,.soc,.facts > div,.chips li')||sel;
     var parent=block.parentNode,next=block.nextSibling;
     undo.push({type:'remove',node:block,parent:parent,next:next});
+    if(window.__arbStore)window.__arbStore.del(window.__arbStore.pathOf(block));
     block.remove();sel=null;
     toast('اتمسح — اضغط تراجع لو غلطت');
   }
@@ -885,6 +911,29 @@ html{scroll-behavior:auto}
     var bytes=new TextEncoder().encode(str),bin='';
     for(var i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]);
     return btoa(bin);
+  }
+  function fileOf(){
+    var html=cleanClone();
+    return new File([html],'index.html',{type:'text/html'});
+  }
+  function shareEdit(){
+    var f=fileOf();
+    if(navigator.canShare&&navigator.canShare({files:[f]})&&navigator.share){
+      navigator.share({files:[f],title:'index.html',text:'نسخة البورتفوليو المعدلة'})
+        .then(function(){toast('اتبعت — ابعت الملف لـ Instinct وهو ينشره');})
+        .catch(function(){toast('اتلغى الإرسال — ممكن تنزّل الملف');});
+      return;
+    }
+    var blob=new Blob([f],{type:'text/html'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download='index.html';
+    document.body.appendChild(a);a.click();a.remove();
+    toast('المشاركة مش متاحة هنا — نزّلنا الملف بدالها');
+  }
+  function resetAll(){
+    if(!confirm('هيتشال كل التعديلات المحفوظة على الجهاز ده وترجع الصفحة لأصلها. متأكد؟'))return;
+    if(window.__arbStore)window.__arbStore.clear();
+    location.reload();
   }
   function askTok(){
     var t=prompt('الصق توكن GitHub (Fine-grained، صلاحية Contents: Read and write على ريبو portfolio).\nبيتخزن على الجهاز ده بس.');
@@ -953,4 +1002,4 @@ html{scroll-behavior:auto}
 })();
 </script>
 </body>
-          </html>
+            </html>
