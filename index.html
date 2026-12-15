@@ -356,7 +356,7 @@ body:not(.en) .pdf-en{display:none!important}
 .nav-cv{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;padding:8px 12px;border-radius:8px;border:1px solid var(--line2);color:var(--txt);text-decoration:none;white-space:nowrap}
 .nav-cv:hover{border-color:var(--gold2);color:var(--gold)}
 @media (max-width:900px){.nav-cv{display:none!important}}
-@media (max-width:640px){.hero-cta .pdf-ar,.hero-cta .pdf-en{width:100%;justify-content:center}}
+@media (max-width:640px){.hero-cta .pdf-ar,.hero-cta .pdf-en,.hero-cta .btn-cvfull{width:auto;flex:1 1 46%;justify-content:center;font-size:13px;padding:11px 12px}}
 </style>
 <style id="clickfix">
 .hero::before,.hero::after,.contact::before,.contact::after{pointer-events:none!important}
@@ -368,6 +368,12 @@ body:not(.en) .pdf-en{display:none!important}
 .totop:hover{background:var(--gold2);border-color:var(--gold2);color:#15130d}
 @media (max-width:640px){.totop{width:42px;height:42px;inset-inline-end:12px;bottom:12px;font-size:18px;box-shadow:0 6px 18px rgba(0,0,0,.16)}}
 @media print{.totop{display:none!important}}
+</style>
+<style id="fullcv">
+.btn-cvfull{border-color:var(--gold2)!important;color:var(--gold)!important}
+.btn-cvfull:hover{background:var(--gold2)!important;color:#15130d!important}
+.nav-cv-full{border-color:var(--gold2);color:var(--gold)}
+@media (max-width:1180px){.nav-cv.pdf-ar,.nav-cv.pdf-en{display:none!important}}
 </style>
 </head>
 <body>
@@ -388,6 +394,7 @@ body:not(.en) .pdf-en{display:none!important}
       <a class="nav-cta" href="#contact" data-en="Hire me">اطلب شغل</a>
       <a class="nav-cv pdf-ar" href="https://drive.google.com/file/d/1iK8qOeLV2SctCoWmyzb_YkyoDXlRIS1j/view" target="_blank" rel="noopener">السيرة الذاتية (PDF)</a>
       <a class="nav-cv pdf-en" href="https://drive.google.com/file/d/1giDL8d4jErYZtivLh3oxFpyXbHBl3Qnl/view" target="_blank" rel="noopener">CV (PDF)</a>
+      <a class="nav-cv nav-cv-full" href="https://drive.google.com/file/d/1QMK1iAK5MA6ZlVKYnPpm5KaXpKR50ZgD/view" target="_blank" rel="noopener" data-en="Full CV">Full CV</a>
     </div>
   </div>
 </nav>
@@ -408,7 +415,7 @@ body:not(.en) .pdf-en{display:none!important}
         <a class="btn" href="#work" data-en="See my work">شوف أعمالي</a>
         <a class="btn btn-ghost" href="#contact" data-en="Get in touch">تواصل معايا</a>
                <a class="btn btn-ghost pdf-ar" href="https://drive.google.com/file/d/1iK8qOeLV2SctCoWmyzb_YkyoDXlRIS1j/view" target="_blank" rel="noopener">السيرة الذاتية (PDF) ↗</a>
-         <a class="btn btn-ghost pdf-en" href="https://drive.google.com/file/d/1giDL8d4jErYZtivLh3oxFpyXbHBl3Qnl/view" target="_blank" rel="noopener">CV (PDF) ↗</a>
+         <a class="btn btn-ghost pdf-en" href="https://drive.google.com/file/d/1giDL8d4jErYZtivLh3oxFpyXbHBl3Qnl/view" target="_blank" rel="noopener">CV (PDF) ↗</a> <a class="btn btn-ghost btn-cvfull" href="https://drive.google.com/file/d/1QMK1iAK5MA6ZlVKYnPpm5KaXpKR50ZgD/view" target="_blank" rel="noopener" data-en="Full CV &#8599;">السيرة الذاتية الكاملة &#8599;</a>
        </div>
       <div class="avail"><span class="dot"></span><span data-en="Available for freelance and remote work">متاح لمشاريع فريلانس وشغل عن بُعد</span></div>
     </div>
@@ -790,4 +797,4 @@ b.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})
 })();
 </script>
 </body>
-  </html>
+                         </html>
