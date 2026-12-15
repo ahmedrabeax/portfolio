@@ -438,14 +438,14 @@ html{scroll-behavior:auto}
 <div class="hero-in">
 <div>
 <span class="eyebrow" data-en="Portfolio · 2026" data-es="Portafolio · 2026">Portafolio · 2026</span>
-<h1 data-en="Ahmed Rabea<br><em>Hassan</em>" data-es="Ahmed Rabea<br><em>Hassan</em>">أحمد ربيع <em>حسن</em></h1>
+<h1 data-en="Ahmed Rabea<br><em>Hassan</em>" data-es="Ahmed Rabea<br><em>Hassan</em>">Ahmed Rabea<br><em>Hassan</em></h1>
 <div class="role">
 <span data-en="Video Editor" data-es="Editor de vídeo">Editor de vídeo</span>
 <span data-en="AI Video Producer" data-es="Productor de vídeo con IA">Productor de vídeo con IA</span>
 <span data-en="YouTube Creator" data-es="Creador de YouTube">Creador de YouTube</span>
 <span data-en="Telecom Engineering — 5th year" data-es="Ingeniería de Telecomunicaciones — 5.º año">Ingeniería de Telecomunicaciones — 5.º año</span>
 </div>
-<p class="lead" data-en="Video editor and AI producer: script, AI scenes, voice direction and editing, in Arabic and English.<br>An Arabic channel with 73.2K subscribers and 33.9M views, an English channel, and animated films of my own." data-es="Editor y productor de vídeo con IA: guion, escenas con IA, dirección de voz y montaje, en árabe e inglés.<br>Un canal en árabe con 73,2 K suscriptores y 33,9 M de visualizaciones, un canal en inglés y películas animadas propias.">مونتير ومنتج فيديو بالذكاء الاصطناعي: سيناريو، ومشاهد، وتوجيه صوت، ومونتاج بالعربية والإنجليزية.<br>قناة عربية بـ73.2 ألف مشترك و33.9 مليون مشاهدة، وقناة إنجليزية، وأفلام أنيميشن من تأليفي.</p>
+<p class="lead" data-en="Video editor and AI producer: script, AI scenes, voice direction and editing, in Arabic and English.<br>An Arabic channel with 73.2K subscribers and 33.9M views, an English channel, and animated films of my own." data-es="Editor y productor de vídeo con IA: guion, escenas con IA, dirección de voz y montaje, en árabe e inglés.<br>Un canal en árabe con 73,2 K suscriptores y 33,9 M de visualizaciones, un canal en inglés y películas animadas propias.">Editor y productor de vídeo con IA: guion, escenas con IA, dirección de voz y montaje, en árabe e inglés.<br>Un canal en árabe con 73,2 K suscriptores y 33,9 M de visualizaciones, un canal en inglés y películas animadas propias.</p>
 <div class="hero-cta">
 <a class="btn btn-o" href="#work" data-en="See my work" data-es="Ver mi trabajo">Ver mi trabajo</a>
 <a class="btn btn-g" href="#contact" data-en="Get in touch" data-es="Hablemos">Hablemos</a>
@@ -800,6 +800,7 @@ window.__setLang(l);
 var b=document.getElementById('btn-'+k);
 if(b)b.addEventListener('click',function(){goLang(k);});
 });
+if(PAGE==='en'||PAGE==='es')window.__setLang(PAGE);
 var p=new URLSearchParams(location.search);
 var q=p.get('lang');
 if(q==='en'||q==='es'||q==='ar'){
