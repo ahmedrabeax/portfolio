@@ -358,6 +358,10 @@ body:not(.en) .pdf-en{display:none!important}
 @media (max-width:900px){.nav-cv{display:none!important}}
 @media (max-width:640px){.hero-cta .pdf-ar,.hero-cta .pdf-en{width:100%;justify-content:center}}
 </style>
+<style id="clickfix">
+.hero::before,.hero::after,.contact::before,.contact::after{pointer-events:none!important}
+.hero-in,.contact-in{position:relative;z-index:1}
+</style>
 </head>
 <body>
 <nav class="nav">
