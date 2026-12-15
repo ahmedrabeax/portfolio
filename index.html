@@ -307,6 +307,7 @@ img{break-inside:avoid}
 
 <style>html[lang="ar"] .hero h1{font-family:"Tajawal",sans-serif;font-weight:800;letter-spacing:0}</style>
 <style id="rail">@media screen{.railwrap{position:relative}.vgrid{display:flex;flex-wrap:nowrap;gap:14px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;padding:2px 2px 12px;scrollbar-width:thin}.vgrid::-webkit-scrollbar{height:6px}.vgrid::-webkit-scrollbar-thumb{background:var(--line2);border-radius:3px}.vgrid>article{flex:0 0 78%;max-width:330px;scroll-snap-align:start}.vgrid.s6>article{flex:0 0 58%;max-width:250px}@media(min-width:620px){.vgrid>article{flex-basis:45%}.vgrid.s6>article{flex-basis:30%}}@media(min-width:980px){.vgrid>article{flex-basis:31%}.vgrid.s6>article{flex-basis:22%}}.railbtn{display:none}@media(min-width:900px){.railbtn{display:grid;place-items:center;position:absolute;top:calc(50% - 34px);z-index:5;width:38px;height:38px;border-radius:50%;border:1px solid var(--line2);background:#fff;box-shadow:var(--sh);cursor:pointer;font-size:20px;line-height:1;color:var(--txt);padding:0}.railbtn:hover{background:var(--gold2);border-color:var(--gold2);color:#15130d}.railbtn.prev{inset-inline-start:-6px}.railbtn.next{inset-inline-end:-6px}}}@media print{.railbtn{display:none!important}.railwrap{position:static}}</style>
+<style>@media print{.about-grid{display:block!important}.about-facts{display:block!important;margin-top:4mm;padding:3mm!important}.about-facts>div{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:3mm!important}}</style>
 </head>
 <body>
 <nav class="nav">
@@ -371,13 +372,13 @@ img{break-inside:avoid}
       <div><span class="eyebrow" data-en="About">نبذة</span><h2 data-en="Video, engineering, and the space between them">الفيديو، والهندسة، والمسافة بينهم</h2></div>
       <p data-en="Two tracks that look separate and are not: an engineer's eye for structure, and a storyteller's sense of pacing.">مسارين شكلهما مختلف وجواهما واحد: عين المهندس للتركيب، وحسّ الحكّاء للإيقاع.</p>
     </div>
-    <div class="grid g2" style="align-items:start;gap:28px">
+    <div class="grid g2 about-grid" style="align-items:start;gap:28px">
       <div>
         <p style="font-size:16.5px;line-height:1.9" data-en="Editing since January 2023: now a large Arabic channel, an English AI-film channel, and a released animated film of my own.">بدأت المونتاج في يناير 2023، ومنها بقيت قناة عربية كبيرة، وقناة إنجليزية لأفلام الـAI، وفيلم أنيميشن منشور من تأليفي.</p>
         <p style="margin-top:16px;color:var(--mut)" <p style="margin-top:16px;color:var(--mut)" data-en="I write the script, generate the scenes, direct the voice, and deliver titles and subtitles in 14 languages.">بكتب السيناريو، وبولّد المشاهد، وبوجّه الصوت، وبسلّم التايتلات والترجمة بـ14 لغة.</p>
         <p style="margin-top:16px;color:var(--mut)" 
       </div>
-      <div class="card" style="padding:22px">
+      <div class="card about-facts" style="padding:22px">
         <div style="display:grid;gap:14px">
           <div><span class="mono" style="color:var(--mut)" data-en="Full name">الاسم الكامل</span><div style="font-weight:800;font-size:15.5px" data-en="Ahmed Rabea Hassan">أحمد ربيع حسن</div></div>
           <div><span class="mono" style="color:var(--mut)" data-en="Specialisation">التخصص</span><div style="font-weight:800;font-size:15.5px" data-en="Telecommunications Engineering — 4th year">هندسة اتصالات — السنة الرابعة</div></div>
@@ -750,4 +751,4 @@ img{break-inside:avoid}
 })();
 </script>
 </body>
-          </html>
+  </html>
