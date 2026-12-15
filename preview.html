@@ -360,7 +360,7 @@ html{scroll-behavior:auto}
 .deck.vert{max-width:252px}
 .deck.vert .thumb{aspect-ratio:9/16}
 .deck .vgrid{display:block;position:relative;overflow:visible;padding:0;scroll-snap-type:none;touch-action:pan-y;-webkit-user-select:none;user-select:none;cursor:grab}
-.deck .vcard{position:absolute;inset-inline:0;top:0;transform-origin:50% 100%;cursor:pointer;border-radius:20px;box-shadow:0 16px 34px -28px rgba(25,20,16,.55);transition:transform .5s cubic-bezier(.22,.61,.36,1),opacity .4s,border-color .25s;will-change:transform}
+.deck .vcard{position:absolute;inset-inline:0;top:0;transform-origin:50% 100%;cursor:pointer;color:inherit;text-decoration:none;border-radius:20px;box-shadow:0 16px 34px -28px rgba(25,20,16,.55);transition:transform .5s cubic-bezier(.22,.61,.36,1),opacity .4s,border-color .25s;will-change:transform}
 .deck .vmeta{border-top:1px solid var(--line);padding:13px 15px 15px}
 .deck .vmeta h4{font-size:15.5px;line-height:1.55}
 .deck .vcard.far{pointer-events:none}
@@ -771,14 +771,24 @@ var p=new URLSearchParams(location.search);
 var q=p.get('lang');
 if(q==='en'||q==='es')window.__setLang(q);
 
-document.addEventListener('click',function(e){
-if(document.body.classList.contains('editing'))return;
-var card=e.target.closest('.vcard');
-if(!card)return;
+document.querySelectorAll('.vcard').forEach(function(card){
 var b=card.querySelector('[data-vid]');
 if(!b)return;
-var id=b.getAttribute('data-vid');
-window.open('https://www.youtube.com/watch?v='+id,'_blank','noopener');
+var url='https://www.youtube.com/watch?v='+b.getAttribute('data-vid');
+var a=document.createElement('a');
+a.className=card.className;a.href=url;a.target='_blank';a.rel='noopener';
+a.setAttribute('aria-label','YouTube');
+a.innerHTML=card.innerHTML;
+var th=a.querySelector('.thumb');
+if(th&&th.tagName==='BUTTON'){
+var d=document.createElement('div');d.className=th.className;d.innerHTML=th.innerHTML;
+th.parentNode.replaceChild(d,th);
+}
+card.parentNode.replaceChild(a,card);
+});
+document.addEventListener('click',function(e){
+if(!document.body.classList.contains('editing'))return;
+if(e.target.closest('.vcard'))e.preventDefault();
 });
 
 /* decks */
@@ -1110,4 +1120,4 @@ window.addEventListener('load',boot);
 })();
 </script>
 </body>
-  </html>
+             </html>
