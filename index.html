@@ -585,6 +585,33 @@ body.en .svc-chip i{display:none}
 .svc-chip:nth-child(9),.svc-chip:nth-child(10){grid-column:span 2}
 .svc-chip b{font-size:14.5px}
 }
+/* v27 — restore real grids inside panels on tablet/desktop + tame certificate and aside images */
+@media (min-width:641px){
+.panel .grid.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.panel .grid.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.panel .about-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;align-items:start}
+.panel .exp-grid{display:grid;grid-template-columns:1.32fr .68fr;gap:24px;align-items:start}
+.panel .office-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.panel .exp-aside img{max-width:300px;margin-inline:auto}
+.cimg{max-width:520px;margin-inline:auto;display:block}
+.panel .card[style*="padding:16px"] .cimg{max-width:100%}
+}
+@media (min-width:1024px){
+.panel .exp-aside img{max-width:280px}
+.cimg{max-width:480px}
+}
+
+/* v28: mobile open-tab bar (icon + name + X), fixed under the nav */
+@media (max-width:640px){
+.panel.on{overflow:visible;padding-top:56px}
+.panel .p-head{position:fixed;inset-inline:0;top:64px;z-index:88;padding:7px 0;background:rgba(247,242,233,.97);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line2);box-shadow:0 6px 18px rgba(25,20,16,.07)}
+.panel .p-head .p-in{gap:10px;min-height:38px}
+.panel .p-ico{width:30px;height:30px;border-radius:9px}
+.panel .p-ico svg{width:16px;height:16px}
+.panel .p-head h2{font-size:15.5px;font-family:var(--b);font-weight:700;letter-spacing:0;line-height:1.25}
+.panel .p-close{width:36px;height:36px;border-radius:11px;font-size:14px;display:grid;place-items:center;margin-inline-start:auto;flex:0 0 auto}
+body.p-open .foot{padding-top:56px}
+}
 </style>
 </head>
 <body>
@@ -1605,6 +1632,15 @@ show(c);
 window.addEventListener('resize',function(){
 if(cur&&!box.hidden){box.style.maxHeight=inner.offsetHeight+'px';}
 });
+})();
+</script>
+
+<script>
+(function(){
+var panels=[].slice.call(document.querySelectorAll('.panel'));
+function sync(){var any=panels.some(function(p){return !p.hidden && p.classList.contains('on');});document.body.classList.toggle('p-open',any);}
+if(window.MutationObserver){var mo=new MutationObserver(sync);panels.forEach(function(p){mo.observe(p,{attributes:true,attributeFilter:['class','hidden','style']});});}
+sync();
 })();
 </script>
 </body>
