@@ -648,33 +648,6 @@ body.p-open .foot{padding-top:56px}
 .svc-mini li{position:relative;padding-inline-start:16px;font-size:14.5px;line-height:1.5;color:#2c2620}
 .svc-mini li::before{content:"";position:absolute;inset-inline-start:0;top:.6em;width:5px;height:5px;border-radius:50%;background:var(--or)}
 @media (max-width:640px){.svc-mini{grid-template-columns:1fr;gap:8px}}
-
-/* v33: compact, uniform work cards */
-@media (min-width:641px){
-.panel .vgrid,.panel .vgrid.long,.panel .vgrid.long4,.panel .vgrid.s6,.panel .vgrid.shorts{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}
-.panel .vcard{min-height:0;padding:0}
-.panel .vcard h3,.panel .vcard h4{font-size:13.5px;height:auto;min-height:0;margin:8px 10px 4px}
-.panel .vcard p,.panel .vcard .meta{font-size:11.5px;min-height:0;margin:0 10px 10px}
-}
-@media (min-width:1024px){
-.panel .vgrid,.panel .vgrid.long,.panel .vgrid.long4,.panel .vgrid.s6,.panel .vgrid.shorts{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important}
-.panel .vgrid.s6{grid-template-columns:repeat(4,minmax(0,1fr))!important}
-}
-@media (max-width:640px){
-.deck{width:100%!important;max-width:none!important;height:auto!important;margin:0!important;padding:0!important}
-.panel .vgrid,.deck .vgrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-flow:row!important;grid-auto-columns:auto!important;gap:10px!important;position:static!important;overflow:visible!important;height:auto!important;width:100%!important;padding:0!important;touch-action:auto!important;cursor:auto!important}
-.panel .vcard,.deck .vcard{position:static!important;inset:auto!important;transform:none!important;opacity:1!important;box-shadow:none!important;pointer-events:auto!important;z-index:auto!important;min-height:0!important;border-radius:14px}
-.panel .thumb,.panel .vgrid.s6 .thumb{aspect-ratio:16/9}
-.panel .vcard h3,.panel .vcard h4{font-size:12.5px;line-height:1.35;height:auto;min-height:0;margin:7px 9px 3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.panel .vcard p,.panel .vcard .meta{font-size:10.5px;min-height:0;margin:0 9px 9px}
-.dnav,.deck .dnav{display:none!important}
-}
-
-@media (min-width:1280px){
-.panel .vgrid,.panel .vgrid.long,.panel .vgrid.long4,.panel .vgrid.s6,.panel .vgrid.shorts{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:14px!important}
-.panel .vcard h3,.panel .vcard h4{font-size:12.5px;margin:8px 10px 3px}
-.panel .vcard p,.panel .vcard .meta{font-size:10.5px;margin:0 10px 9px}
-}
 </style>
 </head>
 <body class="en">
