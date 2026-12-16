@@ -99,8 +99,8 @@ mask-image:radial-gradient(ellipse 74% 62% at 50% 46%,rgba(0,0,0,0) 26%,#000 76%
 .nav-links a:hover::after{width:100%}
 .nav-tools{display:flex;align-items:center;gap:9px;margin-inline-start:8px}
 .lang{display:flex;border:1px solid var(--line2);border-radius:100px;overflow:hidden}
-.lang button{background:none;border:0;color:#463d33;font-family:var(--m);font-size:10.5px;letter-spacing:.06em;padding:6px 7px;cursor:pointer;font-weight:700}
-.lang button.on{background:#191410;color:#f7f2e9}
+.lang a{background:none;border:0;text-decoration:none;color:#463d33;font-family:var(--m);font-size:10.5px;letter-spacing:.06em;padding:6px 7px;cursor:pointer;font-weight:700}
+.lang a.on{background:#191410;color:#f7f2e9}
 .nav-cta{background:var(--or);color:#ffffff;font-family:var(--d);font-weight:800;font-size:13.5px;padding:10px 18px;clip-path:polygon(0 0,100% 0,100% 100%,12px 100%,0 calc(100% - 12px));transition:.2s}
 .nav-cta:hover{background:var(--or2)}
 .nav-cv{border:1px solid var(--line2);color:#2c2620;font-family:var(--d);font-weight:700;font-size:13px;padding:9px 14px;border-radius:100px;transition:.2s;white-space:nowrap}
@@ -280,7 +280,6 @@ html[lang="es"] .hero h1{letter-spacing:-.02em}
 .foot b{font-family:var(--d);font-weight:900;font-size:19px;letter-spacing:-.3px}
 .foot span{font-size:13.5px;color:var(--mut2)}
 .foot .mono{color:var(--mut2)}
-@media (max-width:600px){.foot{padding-block-end:96px}}
 
 /* to top */
 .totop{position:fixed;inset-block-end:22px;inset-inline-start:22px;width:46px;height:46px;border-radius:50%;border:1px solid rgba(232,84,28,.5);background:rgba(255,255,255,.94);color:var(--or);font-size:17px;cursor:pointer;z-index:80;display:grid;place-items:center;opacity:0;visibility:hidden;transform:translateY(12px);transition:.28s;backdrop-filter:blur(10px)}
@@ -325,7 +324,7 @@ body{font-size:16.5px}
 .nav-cv{display:none}
 .nav-tools{gap:8px}
 .nav-in{gap:10px;min-height:64px}
-.foot{padding:40px 0 26px}
+.foot{padding:40px 0 96px}
 .sec-head h2{letter-spacing:-.6px}
 .thumb{aspect-ratio:16/9}
 }
@@ -447,6 +446,20 @@ html{scroll-behavior:auto}
 @media (max-width:640px){.p-head h2{font-size:20px}.p-ico{width:38px;height:38px}}
 @media (prefers-reduced-motion:reduce){.panel.on{animation:none}.p-close{transition:none}}
 @media (max-width:640px){.stats{margin-top:26px}.tabs{margin-bottom:26px;border-color:rgba(20,8,3,.06)}.pcard{max-width:300px;margin-inline:auto}.pcard img{aspect-ratio:1/1;object-position:center 20%}.marq{padding:9px 0}.tabs{margin:16px auto 12px}.hero{padding:96px 0 30px}.scrollcue{display:none}.field{display:none}}
+
+/* uniform panel units */
+.panel .grid,.panel .about-grid,.panel .exp-grid,.panel .office-grid{display:block}
+.panel .card,.panel .ofc,.panel .cert,.panel .soc,.panel .tl-item,.panel .deliv,.panel .proof,.panel .avail-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin:0 0 12px;max-width:none;box-shadow:none}
+.panel .tl-item{border-inline-start:1px solid var(--line)}
+.panel .proof{gap:10px 22px;font-size:14px}
+.panel .card h3,.panel .ofc h3,.panel .tl-item h3,.panel .cert h3{font-size:18px;line-height:1.3;margin:0 0 8px}
+.panel .card p,.panel .ofc p,.panel .tl-item p,.panel .cert p{font-size:15px;line-height:1.62;margin:0}
+.panel .sec{padding:0}
+.panel .sec+.sec{margin-top:34px}
+.panel .sec-head{margin-bottom:16px;gap:8px}
+.panel .sec-head h2{font-size:22px;letter-spacing:-.3px;margin:0}
+.panel .card ul,.panel .ofc ul{margin:10px 0 0}
+
 </style>
 </head>
 <body class="en">
@@ -465,7 +478,7 @@ html{scroll-behavior:auto}
 <a href="#exp">Experience</a>
 </div>
 <div class="nav-tools">
-<div class="lang"><button id="btn-ar" class="on" type="button" title="العربية">AR</button><button id="btn-en" type="button" title="English">EN</button><button id="btn-es" type="button" title="Español">ES</button></div>
+<div class="lang"><a id="btn-ar" class="on" href="index.html" title="العربية">AR</a><a id="btn-en" href="index-en.html" title="English">EN</a><a id="btn-es" href="index-es.html" title="Español">ES</a></div>
 <a class="nav-cta" href="#contact">Hire me</a>
 <a class="nav-cv" href="https://ahmedrabeax.github.io/portfolio/cv.pdf" target="_blank" rel="noopener">CV</a>
 <button class="burger" id="burger" type="button" aria-label="القائمة"><i></i></button>
@@ -845,7 +858,9 @@ T.forEach(function(el){var v=el.getAttribute(at);if(v!=null)el.innerHTML=v;});
 if(TITLES[l])document.title=TITLES[l];
 };
 function fileFor(l){
-var base=location.pathname.replace(/(-en|-es)?\.html?$/,'');
+var p=location.pathname;
+if(/\/$/.test(p))p+='index.html';
+var base=p.replace(/(-en|-es)?\.html?$/,'');
 return base+(l==='ar'?'':'-'+l)+'.html';
 }
 function goLang(l){
@@ -855,7 +870,7 @@ window.__setLang(l);
 }
 ['ar','en','es'].forEach(function(k){
 var b=document.getElementById('btn-'+k);
-if(b)b.addEventListener('click',function(){goLang(k);});
+if(b)b.addEventListener('click',function(e){if(k===PAGE){e.preventDefault();return;}try{localStorage.setItem('arbLang',k)}catch(err){}});
 });
 if(PAGE==='en'||PAGE==='es')window.__setLang(PAGE);
 var p=new URLSearchParams(location.search);
