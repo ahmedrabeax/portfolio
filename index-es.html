@@ -649,6 +649,8 @@ body.p-open .foot{padding-top:56px}
 .svc-mini li::before{content:"";position:absolute;inset-inline-start:0;top:.6em;width:5px;height:5px;border-radius:50%;background:var(--or)}
 @media (max-width:640px){.svc-mini{grid-template-columns:1fr;gap:8px}}
 </style>
+<link rel="stylesheet" href="assets/v2.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Ahmed Rabea Hassan", "alternateName": "أحمد ربيع حسن", "url": "https://ahmedrabeax.github.io/portfolio/", "image": "https://ahmedrabeax.github.io/portfolio/ahmed.jpg", "jobTitle": "Video editor and AI video producer", "sameAs": ["https://www.youtube.com/@ahmedrabeax", "https://www.youtube.com/@timeforgestudio1", "https://www.instagram.com/ahmedrabeax.1", "https://www.linkedin.com/in/ahmed-rabea-a7a965394/", "https://github.com/ahmedrabeax"]}</script>
 </head>
 <body class="en">
 <div class="bgfx" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -828,7 +830,7 @@ body.p-open .foot{padding-top:56px}
 </div>
 <div class="about-grid">
 <div class="card" data-rv style="padding:30px">
-<div class="ai-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 2.2l1.75 4.95 4.95 1.75-4.95 1.75L11 15.6 9.25 10.65 4.3 8.9l4.95-1.75z"/><path d="M17.8 13.6l.95 2.65 2.65.95-2.65.95-.95 2.65-.95-2.65-2.65-.95 2.65-.95z"/></svg><span>AI Expert</span></div>
+<div class="ai-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 2.2l1.75 4.95 4.95 1.75-4.95 1.75L11 15.6 9.25 10.65 4.3 8.9l4.95-1.75z"/><path d="M17.8 13.6l.95 2.65 2.65.95-2.65.95-.95 2.65-.95-2.65-2.65-.95 2.65-.95z"/></svg><span>Producción de vídeo con IA</span></div>
 <ul class="bio-lines"><li>Ingeniero de telecomunicaciones — Grado en Ingeniería de Telecomunicaciones, Facultad de Ingeniería, Universidad de Delta, graduación 2027.</li><li>Certificado CCNAv7 en conmutación, enrutamiento y fundamentos de redes inalámbricas.</li></ul><div class="svc-mini-h"><span class="eyebrow">Servicios</span></div><ul class="svc-mini"><li>Montaje de vídeo</li><li>Doblaje y traducción</li><li>Diseño gráfico</li><li>Guion y locución</li><li>Escenas cinematográficas con IA</li><li>Películas de animación</li><li>Presentaciones y páginas web</li><li>Diseño de redes</li><li>Apoyo administrativo e investigación</li><li>Producción completa, de la idea a la publicación</li></ul>
 <div class="chips"><li>Desde 2023</li><li>Árabe e inglés</li><li>De la idea a la publicación</li></div>
 <div class="card facts" data-rv>
@@ -907,7 +909,7 @@ body.p-open .foot{padding-top:56px}
 <ul class="chips"><li>Redes</li><li>Ciberseguridad</li><li>Arquitectura de computadores</li><li>Análisis complejo</li><li>Historia de las civilizaciones</li></ul>
 </div>
 <div style="display:grid;gap:14px" data-rv>
-<div class="cert"><div class="ic">CCNA</div><div><b>CCNA — Cisco Certified Network Associate</b><span>Enrutamiento, conmutación, direccionamiento IP y resolución de problemas de red</span></div></div>
+<div class="cert"><div class="ic">CCNA</div><div><b>CCNAv7 — Cisco Networking Academy</b><span>Enrutamiento, conmutación, direccionamiento IP y resolución de problemas de red</span></div></div>
 <div class="cert"><div class="ic">SEC</div><div><b>Fundamentos de ciberseguridad</b><span>Bases de seguridad de red, concienciación de riesgos y buenas prácticas de seguridad</span></div></div>
 <div class="card">
 <span class="mono" style="color:var(--mut)">Cursos y formación</span>
@@ -1139,7 +1141,7 @@ card.querySelector('.thumb').appendChild(w);
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closePv();});
 
 /* decks */
-if(window.innerWidth>640){window.__deckOff=true;}
+window.__deckOff=true;
 document.querySelectorAll('.vgrid').forEach(function(rail){
 if(window.__deckOff)return;
 if(rail.closest('.deck'))return;
@@ -1431,6 +1433,8 @@ doc.querySelectorAll('.sel').forEach(function(n){n.classList.remove('sel')});
 doc.querySelectorAll('.in').forEach(function(n){n.classList.remove('in')});
 doc.querySelectorAll('[data-ed]').forEach(function(n){n.removeAttribute('data-ed')});
 doc.querySelectorAll('[data-ar]').forEach(function(n){n.removeAttribute('data-ar')});
+doc.querySelectorAll('.cf').forEach(function(c){var r=c.querySelector('.cf-rail');r.className=c.getAttribute('data-cls');r.removeAttribute('style');[].forEach.call(r.children,function(x){x.removeAttribute('style');x.removeAttribute('aria-hidden');x.removeAttribute('tabindex');x.classList.remove('is-on')});c.parentNode.insertBefore(r,c);c.removeAttribute('data-v2gen');c.remove();});
+doc.querySelectorAll('[data-v2gen]').forEach(function(n){n.remove()});
 doc.querySelectorAll('.deck').forEach(function(d){
 var r=d.querySelector('.vgrid');
 if(r){
@@ -1608,7 +1612,7 @@ set(n,false);var el=document.getElementById(h);
 if(el){setTimeout(function(){el.scrollIntoView({block:'start'});},90);}
 }
 window.addEventListener('hashchange',fromHash);
-if(MAP[(location.hash||'').replace('#','')]){setTimeout(fromHash,140);}
+if(MAP[(location.hash||'').replace('#','')]){setTimeout(fromHash,140);}else{set('work',false);}
 })();
 </script>
 
@@ -1688,5 +1692,6 @@ if(window.MutationObserver){var mo=new MutationObserver(sync);panels.forEach(fun
 sync();
 })();
 </script>
+<script src="assets/v2.js"></script>
 </body>
 </html>
