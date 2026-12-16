@@ -92,3 +92,34 @@ else window.open('https://wa.me/201503995998?text='+encodeURIComponent(txt),'_bl
 });
 var wa=el('a','wa',t.waf);wa.href='https://wa.me/201503995998';wa.target='_blank';wa.rel='noopener';document.body.appendChild(wa);
 })();
+
+/* sticky section bar: switch or close tabs from anywhere */
+(function(){
+var L=(document.documentElement.lang||'ar').slice(0,2);
+var closeTxt={ar:'إغلاق القسم',en:'Close section',es:'Cerrar sección'}[L]||'Close';
+var tabs=[].slice.call(document.querySelectorAll('.tab'));
+var nav=document.getElementById('nav');
+function navH(){return nav?nav.offsetHeight:0;}
+function setVar(){document.documentElement.style.setProperty('--navh',navH()+'px');}
+setVar();window.addEventListener('resize',setVar);window.addEventListener('scroll',setVar,{passive:true});
+[].forEach.call(document.querySelectorAll('.panel'),function(p){
+var bar=document.createElement('div');bar.className='pbar';bar.setAttribute('data-v2gen','');
+tabs.forEach(function(t){
+var b=document.createElement('button');b.type='button';b.className='pb';
+b.textContent=t.querySelector('.t-name').textContent;
+var name=t.getAttribute('data-tab');
+if(name===p.getAttribute('data-tab'))b.setAttribute('aria-current','true');
+b.addEventListener('click',function(){
+var target=document.getElementById('panel-'+name);
+if(target.hidden)t.click();
+/* wait for the open/close animation, then go to the start of the section */
+setTimeout(function(){window.scrollTo({top:target.getBoundingClientRect().top+window.pageYOffset-navH(),behavior:'smooth'});},340);
+});
+bar.appendChild(b);
+});
+var x=document.createElement('button');x.type='button';x.className='pbx';x.textContent='✕';x.setAttribute('aria-label',closeTxt);
+x.addEventListener('click',function(){p.querySelector('.p-close').click();});
+bar.appendChild(x);
+p.insertBefore(bar,p.firstChild);
+});
+})();
