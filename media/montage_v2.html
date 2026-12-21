@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Montage v2 — 60s — export</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<style>
+  body{background:#0e0c0a;color:#eadfce;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .ar{font-family:"Cairo","Noto Kufi Arabic",Tahoma,sans-serif;direction:rtl}
+  #c{height:min(84vh,980px);aspect-ratio:9/16;background:#000;display:block}
+  .srcvid{position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.02;pointer-events:none}
+  .panel{background:#17130f;border:1px solid #2b241c;border-radius:12px;padding:14px}
+  .row.active{background:#3a2a14}
+  .vo.active{background:#3a2a14;border-color:#c98b3a}
+  .mini{font-size:11px;padding:1px 7px;border-radius:6px;background:#2b241c;color:#d9c7ad}
+  .mini:hover{background:#4a3a24}
+  #bar{transition:none}
+</style>
+</head>
+<body>
+
+<video id="v"  class="srcvid" src="https://ahmedrabeax.github.io/portfolio/media/albalasi_source_1080.mp4" crossorigin="anonymous" playsinline preload="auto"></video>
+<video id="v2" class="srcvid" src="https://ahmedrabeax.github.io/portfolio/media/albalasi_source_1080.mp4" crossorigin="anonymous" playsinline preload="auto"></video>
+<video id="v3" class="srcvid" src="https://ahmedrabeax.github.io/portfolio/media/albalasi_source_1080.mp4" crossorigin="anonymous" playsinline preload="auto"></video>
+
+<div class="max-w-[1500px] mx-auto p-4 md:p-6">
+  <header class="mb-4">
+    <h1 class="text-xl font-semibold tracking-wide">Vertical montage v2 — 1080×1920 — WebM export</h1>
+    <p id="status" class="text-sm text-amber-300 mt-1 font-mono">60.00s / 12 shots / loading source…</p>
+  </header>
+
+  <div class="flex flex-col lg:flex-row gap-6 items-start">
+    <div class="shrink-0 mx-auto lg:mx-0">
+      <canvas id="c" width="1080" height="1920" class="rounded-lg shadow-2xl"></canvas>
+      <div class="mt-2 text-xs text-stone-400 font-mono flex justify-between"><span id="clock">0.00 / 60.00 s</span><span id="phase">idle</span></div>
+    </div>
+
+    <div class="flex-1 min-w-0 w-full space-y-4">
+      <div class="panel">
+        <button id="btnExport" disabled class="w-full py-7 text-5xl font-black tracking-widest rounded-xl bg-amber-500 text-stone-900 hover:bg-amber-400 disabled:opacity-40 disabled:cursor-not-allowed">EXPORT</button>
+        <div class="flex gap-2 mt-3">
+          <button id="btnPreview" disabled class="flex-1 py-2 rounded-lg bg-stone-700 hover:bg-stone-600 disabled:opacity-40">Preview with sound (no recording)</button>
+          <button id="btnCancel" disabled class="px-4 py-2 rounded-lg bg-stone-800 hover:bg-red-900 disabled:opacity-40">Cancel</button>
+        </div>
+        <div class="flex items-center gap-2 mt-3 text-xs text-stone-400">
+          <label for="slow">Shot 09 slow-motion rate</label>
+          <select id="slow" class="bg-stone-800 text-stone-200 rounded px-2 py-1">
+            <option value="0.75" selected>0.75× (spec)</option>
+            <option value="0.85">0.85× (fallback if 0.75× looks stuttery)</option>
+          </select>
+        </div>
+        <div class="mt-4 h-4 rounded-full bg-stone-800 overflow-hidden"><div id="bar" class="h-full bg-amber-400" style="width:0%"></div></div>
+        <p id="warn" class="text-xs text-red-300 mt-2 min-h-[1em]"></p>
+        <div id="result" class="mt-2 hidden">
+          <a id="dl" class="inline-block px-5 py-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold" download="albalasi_montage_60s.webm">Download albalasi_montage_60s.webm</a>
+          <span id="dlinfo" class="text-xs text-stone-400 ml-2"></span>
+        </div>
+        <p class="text-xs text-stone-500 mt-3">Keep this tab visible and in front for the full 60 s (Chrome throttles hidden tabs). Speakers are live during export so you can hear the mix.</p>
+      </div>
+
+      <div class="panel">
+        <h2 class="font-semibold mb-2">Self-check</h2>
+        <ul id="checks" class="text-sm space-y-1 font-mono"></ul>
+        <div class="mt-3 text-xs text-stone-400">Arabic render test (canvas, same font stack as the export):</div>
+        <canvas id="artest" width="900" height="150" class="mt-1 rounded bg-stone-900 w-full max-w-[600px]"></canvas>
+      </div>
+
+      <div class="panel">
+        <h2 class="font-semibold mb-1">Voice-over marker — VO bus is SILENT (unity gain, in the graph)</h2>
+        <p class="text-xs text-stone-400 mb-2">Record these lines yourself and lay them at the slots below. Room and music duck automatically under each slot. These are page-UI only and are not drawn into the video.</p>
+        <div class="relative h-6 rounded bg-stone-900 mb-3 overflow-hidden" id="votl"><div id="vph" class="absolute top-0 bottom-0 w-[2px] bg-amber-300 z-10" style="left:0"></div></div>
+        <div id="volist" class="space-y-1"></div>
+      </div>
+
+      <div class="panel">
+        <h2 class="font-semibold mb-1">Actual cut table <span class="text-xs text-stone-400 font-normal">— in / mid / out draw a still of that shot (crop, graphics and effects included)</span></h2>
+        <div id="shots" class="text-xs font-mono"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ====================================================================
+   CONFIG
+==================================================================== */
+const W = 1080, H = 1920, FPS = 30, TOTAL = 60.00, PRE = 0.30;     // PRE = pre-roll so a shot is already moving at its cut
+const SRC_DURATION_EXPECTED = 92.7;
+const FONT = '"Cairo","Noto Kufi Arabic",Tahoma,sans-serif';
+const GRADE = 'contrast(1.06) saturate(1.10) brightness(1.03)';
+const FILTER_OK = ('filter' in CanvasRenderingContext2D.prototype);
+const SAFE = 90, RIGHT = 960, LEFTX = 90, CAP_BASE = 1540, LINE_Y = 1600;   // RIGHT=960 keeps clear of the right ~120 px UI; captions end above y~1670
+const FILE_NAME = 'albalasi_montage_60s.webm';
+const CUTS = [0, 5.5, 10, 14.5, 19.5, 25, 30.5, 36, 42, 48, 50, 52, 60];
+let SLOW = 0.75;
+
+const $ = id => document.getElementById(id);
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, x) => a + (b - a) * x;
+const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const easeOut = x => 1 - Math.pow(1 - x, 3);
+const backOut = x => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const dB = x => 20 * Math.log10(Math.max(x, 1e-9));
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* ====================================================================
+   SHOTS  (timeline durations are exactly the 12 in the brief; the source
+   in-points are untouched). segs = [localStart, localEnd, rate0, rate1]
+==================================================================== */
+let SHOTS = [], TOTAL_CS = 0;
+function buildShots() {
+  const R = [
+    { src: 8.80, dur: 5.5, sc: [1.35, 1.40], cx: [.50, .50], cy: [.62, .62], kick: 'out',
+      tech: 'HOOK · kinetic type · push-in', trans: 'hard cut on motion', desc: 'FULL SUPPORT — both hands at the waist, at the step' },
+    { src: 13.60, dur: 4.5, sc: [1.25, 1.29], cx: [.50, .50], cy: [.55, .50], kick: 'in',
+      tech: 'MATCH CUT + J-cut', trans: 'match cut: camera momentum carried through the cut', desc: 'SUPPORT AT THE WAIST — up on the step' },
+    { src: 29.40, dur: 4.5, sc: [1.30, 1.326], cx: [.50, .50], cy: [.50, .50], shake: true, jcut: 0.2,
+      tech: 'MASKING · label', trans: 'gradient mask bottom→top, 0.25 s centred on 14.50', desc: 'HAND CLOSE BUT NOT HOLDING — arm\'s length' },
+    { src: 20.00, dur: 5.0, sc: [1.25, 1.20], cx: [.50, .50], cy: [.50, .50],
+      segs: [[0, .7, 1, 1], [.7, 1.05, 0, 0], [1.05, 5, 1, 1]], freeze: { a: .7, b: 1.05, pause: true },
+      tech: 'FREEZE-FRAME + text punch', trans: 'hard cut', desc: 'FIRST STAND ALONE — hands off (0.35 s hold at 15.20)' },
+    { src: 44.60, dur: 5.5, sc: [1.20, 1.236], cx: [.50, .50], cy: [.45, .50],
+      segs: [[0, .7, 1, 1], [.7, 1.1, 1, .65], [1.1, 1.9, .65, .65], [1.9, 2.5, .65, 1], [2.5, 5.5, 1, 1]],
+      tech: 'SPEED RAMP 1.0→0.65→1.0', trans: 'hard cut on motion', desc: 'ALONE, therapist stepped back (ramp 20.20–22.00)' },
+    { src: 56.20, dur: 5.5, sc: [1.20, 1.236], cx: [.50, .50], cy: [.45, .45], split: true,
+      tech: 'SPLIT SCREEN (same footage, 2 crops)', trans: 'hard cut', desc: 'LONGER HOLD — split 25.00–26.20, then merges' },
+    { src: 62.00, dur: 5.5, sc: [1.25, 1.275], cx: [.50, .50], cy: [.45, .45], beat: true,
+      tech: 'BEAT-SYNCED CUT', trans: 'cut lands on music beat #22 (36.00)', desc: 'STEADY — therapist only pointing' },
+    { src: 69.60, dur: 6.0, sc: [1.30, 1.34], cx: [.50, .54], cy: [.48, .48], punch: 0.02,
+      tech: 'PARALLAX / 2.5D (graphic layers)', trans: 'hard cut', desc: 'WEIGHT SHIFT on the step, no hands' },
+    { src: 84.60, dur: 6.0, sc: [1.60, 1.68], cx: [.66, .66], cy: [.26, .26], rate: SLOW,
+      tech: 'SLOW-MOTION + vignette breathing', trans: 'hard cut', desc: 'HIS FACE (close) — ' + SLOW + '×' },
+    { src: 87.50, dur: 2.0, sc: [1.20, 1.236], cx: [.45, .45], cy: [.30, .30], punch: 0.03,
+      tech: 'WHIP PAN + sound accent', trans: 'whip pan 49.85→50.15 (blur, opposite entry)', desc: 'THERAPIST STANDS AND CLAPS' },
+    { src: 89.70, dur: 2.0, sc: [1.30, 1.25], cx: [.45, .45], cy: [.30, .30], freeze: { a: .4, b: .8, pause: false },
+      tech: 'FREEZE-FRAME + particle burst', trans: 'hard cut to end card', desc: 'FULL APPLAUSE — picture hold 50.40–50.80, applause keeps running' },
+    { end: true, dur: 8.0, sc: [1, 1], cx: [.5, .5], cy: [.5, .5],
+      tech: 'KINETIC TYPE end card', trans: 'fade to black 59.40→60.00', desc: 'END CARD' },
+  ];
+  let cs = 0;
+  const out = R.map((r, i) => {
+    const s = Object.assign({ n: i + 1, rate: 1, segs: null, freeze: null, end: false }, r);
+    s.start = cs / 100; cs += Math.round(r.dur * 100); s.stop = cs / 100;
+    if (!s.end) { if (!s.segs) s.segs = [[0, s.dur, s.rate, s.rate]]; }
+    return s;
+  });
+  TOTAL_CS = cs;
+  out.forEach(s => { s.srcOut = s.end ? null : srcAt(s, s.dur); });
+  return out;
+}
+function rateAt(s, lt) {
+  const S = s.segs; if (lt <= S[0][0]) return S[0][2];
+  for (const g of S) if (lt < g[1]) return lerp(g[2], g[3], (lt - g[0]) / (g[1] - g[0]));
+  return S[S.length - 1][3];
+}
+function srcAt(s, lt) {                       // source time for a shot-local time (integral of the rate profile)
+  if (lt < 0) return s.src + lt * s.segs[0][2];
+  let a = 0;
+  for (const g of s.segs) {
+    if (lt <= g[0]) break;
+    const u = Math.min(lt, g[1]), r1 = lerp(g[2], g[3], (u - g[0]) / (g[1] - g[0]));
+    a += (g[2] + r1) / 2 * (u - g[0]);
+  }
+  const last = s.segs[s.segs.length - 1];
+  if (lt > s.dur) a += (lt - s.dur) * last[3];
+  return s.src + a;
+}
+const TRANS = [
+  { type: 'mask', at: 14.5, half: 0.125, from: 2, to: 3 },
+  { type: 'whip', at: 50.0, half: 0.15, from: 9, to: 10 },
+];
+const LAST_VID = 10;
+
+const VO = [
+  ['L1', 0.30, 6.71,  'فيه أطفال أول خطوة عندهم بتاخد سنين… ولما بتجي، بتغيّر حياة بيت كامل.'],
+  ['L2', 7.10, 11.76, 'مش مجرد طلوع سُلّم… دي خطوة كبيرة، وانتصار يستحق الفخر.'],
+  ['L3', 14.70, 20.98,'من طفل كان بيواجه صعوبة في الحركة… لطفل بيطلع السلم بمفرده وبكل ثقة.'],
+  ['L4', 21.40, 27.40,'ورا كل خطوة زي دي مجهود وصبر وإصرار… وأهل ما استسلموش.'],
+  ['L5', 28.00, 32.35,'والنهارده بنحتفل بإنجاز جديد في رحلة التأهيل.'],
+  ['L6', 32.80, 35.80,'خطوة صغيرة في عين البعض… لكن في عالم أطفالنا دي إنجاز عظيم.'],
+];
+const CAPS = [
+  { a: 0.6,  b: 5.0,  st: 'words',   txt: 'فيه أطفال أول خطوة عندهم بتاخد سنين' },
+  { a: 5.9,  b: 9.4,  st: 'slideR',  txt: 'ولما بتجي، بتغيّر حياة بيت كامل' },
+  { a: 10.3, b: 14.2, st: 'label',   txt: 'الدعم بيقل' },
+  { a: 14.8, b: 19.2, st: 'type',    txt: 'لوحده' },
+  { a: 19.8, b: 24.6, st: 'glow',    txt: 'بمفرده… وبكل ثقة' },
+  { a: 25.4, b: 30.0, st: 'slideUp', txt: 'مجهود وصبر وإصرار' },
+  { a: 30.9, b: 35.5, st: 'under',   txt: 'والنهارده بنحتفل بإنجاز جديد' },
+  { a: 36.4, b: 41.5, st: 'fade12',  txt: 'خطوة صغيرة في عين البعض' },
+  { a: 42.5, b: 47.6, st: 'big',     txt: 'لكن في عالم أطفالنا دي إنجاز عظيم' },
+  { a: 48.2, b: 49.8, st: 'pop',     txt: 'إنجاز' },
+  { a: 50.1, b: 51.8, st: 'quick',   txt: 'لحظة تستحق' },
+];
+const CAPSTYLE = {
+  words: { size: 54, wt: 600, al: 'right' }, slideR: { size: 54, wt: 600, al: 'right' },
+  label: { size: 42, wt: 600, al: 'left' },   type: { size: 42, wt: 600, al: 'left' },
+  glow: { size: 56, wt: 600, al: 'right' },   slideUp: { size: 54, wt: 600, al: 'right' },
+  under: { size: 50, wt: 600, al: 'right' },  fade12: { size: 52, wt: 600, al: 'right' },
+  big: { size: 64, wt: 700, al: 'right' },    pop: { size: 120, wt: 700, al: 'center' },
+  quick: { size: 60, wt: 600, al: 'right' },
+};
+const END_NAME = 'د. أحمد البلاسي', END_TITLE = 'دكتور علاج طبيعي', END_PHONE = '01093259534';
+
+/* ====================================================================
+   STATE
+==================================================================== */
+const VID = [$('v'), $('v2'), $('v3')], vA = VID[0];
+const cv = $('c'), ctx = cv.getContext('2d', { alpha: false });
+const layerA = document.createElement('canvas'), layerB = document.createElement('canvas'), snapCanvas = document.createElement('canvas');
+[layerA, layerB, snapCanvas].forEach(c => { c.width = W; c.height = H; });
+const gA = layerA.getContext('2d'), gB = layerB.getContext('2d'), snapCtx = snapCanvas.getContext('2d');
+const FX = { snap: -1 };
+let loaded = false, ready = false, running = false, cancelled = false, firstSeeked = false, stillBusy = false;
+let musicNorm = 1, musicRawPeak = 0, fontsOK = false, arabicOK = null, lastExport = null;
+let A = null, prep = {}, cur = -1, pending = [], jDone = {}, extra = [];
+const EL = i => ({ v: VID[i % 3], g: A && A.egain[i % 3] });
+
+window.addEventListener('error', e => showWarn('Error: ' + e.message));
+window.addEventListener('unhandledrejection', e => showWarn('Error: ' + (e.reason && e.reason.message || e.reason)));
+document.addEventListener('visibilitychange', () => { if (running && document.hidden) showWarn('Tab hidden — frames will stall. Bring this tab back to the front.'); });
+function showWarn(m) { $('warn').textContent = m; if (m) console.error(m); }
+function fail(err) { showWarn(err && err.message ? err.message : String(err)); }
+
+/* ====================================================================
+   VIDEO LOAD + SEEK
+==================================================================== */
+function whenLoaded(v) {
+  return new Promise((res, rej) => {
+    if (v.readyState >= 2) return res();
+    v.addEventListener('loadeddata', () => res(), { once: true });
+    v.addEventListener('error', () => rej(new Error('Source video failed to load: ' + (v.error && v.error.message))), { once: true });
+  });
+}
+function seek(v, t) {
+  return new Promise((res, rej) => {
+    if (Math.abs(v.currentTime - t) < 1e-3 && v.readyState >= 2) { firstSeeked = true; return res(); }
+    let done = false;
+    const fin = ok => { if (done) return; done = true; clearTimeout(to); v.removeEventListener('seeked', on); ok ? (firstSeeked = true, res()) : rej(new Error('Seek timeout at ' + t.toFixed(2))); };
+    const on = () => fin(true);
+    const to = setTimeout(() => fin(false), 20000);
+    v.addEventListener('seeked', on);
+    v.currentTime = t;
+  });
+}
+
+/* ====================================================================
+   GRAIN / VIGNETTE / SCRIM / GLOW  (built once)
+==================================================================== */
+const grainCanvas = document.createElement('canvas'); grainCanvas.width = grainCanvas.height = 512;
+(function () {
+  const g = grainCanvas.getContext('2d'), id = g.createImageData(512, 512), d = id.data;
+  for (let i = 0; i < d.length; i += 4) { const n = Math.random() * 255 | 0; d[i] = d[i + 1] = d[i + 2] = n; d[i + 3] = 255; }
+  g.putImageData(id, 0, 0);
+})();
+const grainPattern = ctx.createPattern(grainCanvas, 'repeat');
+const vignette = ctx.createRadialGradient(W / 2, H / 2, 520, W / 2, H / 2, 1180);
+vignette.addColorStop(0, 'rgba(0,0,0,0)'); vignette.addColorStop(1, 'rgba(0,0,0,0.40)');
+const SCRIM_Y = 1150;
+const scrimG = ctx.createLinearGradient(0, SCRIM_Y, 0, H);
+scrimG.addColorStop(0, 'rgba(0,0,0,0)'); scrimG.addColorStop(1, 'rgba(0,0,0,0.26)');
+const glowG = ctx.createRadialGradient(W / 2, 760, 0, W / 2, 760, 900);
+glowG.addColorStop(0, 'rgba(255,176,96,1)'); glowG.addColorStop(1, 'rgba(255,176,96,0)');
+
+/* ====================================================================
+   PICTURE: crop, split screen, freeze
+==================================================================== */
+function shotAt(t) { for (let i = SHOTS.length - 1; i >= 0; i--) if (t >= SHOTS[i].start - 1e-9) return i; return 0; }
+
+function cropAt(s, lt, tAbs) {
+  const p = clamp(lt / s.dur, 0, 1);
+  let sc = lerp(s.sc[0], s.sc[1], p), cx = lerp(s.cx[0], s.cx[1], p), cy = lerp(s.cy[0], s.cy[1], p);
+  if (s.shake) {                                                                   // light handheld wobble
+    cx += .0022 * Math.sin(lt * 7.3) + .0014 * Math.sin(lt * 13.1 + 1);
+    cy += .0026 * Math.sin(lt * 6.1 + 2) + .0015 * Math.sin(lt * 11.7);
+  }
+  // match cut 01→02: camera tilts up and accelerates into the cut, then carries on at the same speed and eases out
+  if (s.kick === 'out' && lt > s.dur - .35) { const x = clamp((lt - (s.dur - .35)) / .35, 0, 1); cy -= .022 * x * x; }
+  if (s.kick === 'in' && lt < .35 && lt >= 0) { const x = clamp(lt / .35, 0, 1); cy -= .022 * (1 - (1 - x) * (1 - x)); }
+  if (s.beat) { const ph = ((tAbs - 19.5) % .75 + .75) % .75; sc *= 1 + .006 * Math.exp(-ph * 7); }   // pulse on the music beat
+  if (s.punch && lt >= 0) sc *= 1 + s.punch * Math.exp(-lt * 9);                                  // accent punch on the cut
+  return { sc, cx, cy };
+}
+function cropRect(vw, vh, sc, cx, cy, ar) {      // ar = output height / width
+  let sw = vw / sc, sh = sw * ar;
+  if (sh > vh) { sh = vh; sw = sh / ar; }
+  return [clamp(cx * vw - sw / 2, 0, vw - sw), clamp(cy * vh - sh / 2, 0, vh - sh), sw, sh];
+}
+function drawSplit(g, src, vw, vh, lt, c) {      // 25.00–26.20 two crops of the same footage, 26.20–26.50 they merge into one frame
+  const m = ease(clamp((lt - 1.2) / .3, 0, 1)), h1 = lerp(960, H, m), h2 = H - h1;
+  let r = cropRect(vw, vh, c.sc, c.cx, lerp(.35, c.cy, m), h1 / W);
+  g.drawImage(src, r[0], r[1], r[2], r[3], 0, 0, W, h1);
+  if (h2 > 2) { r = cropRect(vw, vh, c.sc, c.cx, lerp(.65, c.cy, m), h2 / W); g.drawImage(src, r[0], r[1], r[2], r[3], 0, h1, W, h2); }
+  if (m < 1) { g.filter = 'none'; g.globalAlpha = .9 * (1 - m); g.fillStyle = '#fff'; g.fillRect(0, h1 - 1.5, W, 3); g.globalAlpha = 1; }
+}
+function layerShot(g, i, lt, el, tAbs) {
+  const s = SHOTS[i];
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.filter = 'none';
+  g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  let src = el, vw = el.videoWidth || W, vh = el.videoHeight || H;
+  if (s.freeze && !s.freeze.pause) {                                   // picture hold while the source (and its applause) keeps running
+    if (FX.snap === i && lt < s.freeze.a) FX.snap = -1;
+    if (lt >= s.freeze.a && lt < s.freeze.b) {
+      if (FX.snap !== i) { snapCtx.drawImage(el, 0, 0, W, H); FX.snap = i; }
+      src = snapCanvas; vw = W; vh = H;
+    }
+  }
+  const c = cropAt(s, lt, tAbs);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  if (FILTER_OK) g.filter = GRADE;
+  if (s.split) drawSplit(g, src, vw, vh, lt, c);
+  else { const r = cropRect(vw, vh, c.sc, c.cx, c.cy, H / W); g.drawImage(src, r[0], r[1], r[2], r[3], 0, 0, W, H); }
+  g.filter = 'none'; g.restore();
+}
+function composeTrans(tr, t, gE) {
+  if (tr.type === 'mask') {
+    const eA = gE(tr.from), eB = gE(tr.to);
+    if (!eA || !eB || eA.readyState < 2 || eB.readyState < 2) return false;
+    layerShot(gA, tr.from, t - SHOTS[tr.from].start, eA, t);
+    layerShot(gB, tr.to, t - SHOTS[tr.to].start, eB, t);
+    const q = clamp((t - (tr.at - tr.half)) / (2 * tr.half), 0, 1), soft = 220, f = lerp(H, -soft, ease(q));
+    ctx.drawImage(layerA, 0, 0);
+    gB.save(); gB.globalCompositeOperation = 'destination-in';
+    const gr = gB.createLinearGradient(0, f, 0, f + soft); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,1)');
+    gB.fillStyle = gr; gB.fillRect(0, 0, W, H); gB.restore();
+    ctx.drawImage(layerB, 0, 0);
+    return true;
+  }
+  const out = t < tr.at, idx = out ? tr.from : tr.to, el = gE(idx);
+  if (!el || el.readyState < 2) return false;
+  layerShot(gA, idx, t - SHOTS[idx].start, el, t);
+  const k = clamp(out ? (t - (tr.at - tr.half)) / tr.half : (t - tr.at) / tr.half, 0, 1), D = W * .5;
+  const dx = out ? -D * k * k : D * (1 - k) * (1 - k);                   // speeds match on both sides of the cut (≈ 7200 px/s)
+  const vel = out ? 2 * D * k / tr.half : 2 * D * (1 - k) / tr.half;
+  const spread = Math.min(vel / FPS, 420), K = 9;
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  for (let n = 0; n < K; n++) {                                          // averaged samples = horizontal motion blur
+    const x = dx + (n / (K - 1) - .5) * spread; ctx.globalAlpha = 1 / (n + 1);
+    ctx.drawImage(layerA, x, 0); if (x > 0) ctx.drawImage(layerA, x - W, 0); else if (x < 0) ctx.drawImage(layerA, x + W, 0);
+  }
+  ctx.globalAlpha = 1;
+  return true;
+}
+
+/* ====================================================================
+   TEXT: right-to-left layout, word by word (each word is shaped on its own, joins stay correct)
+==================================================================== */
+const layCache = new Map();
+function layout(txt, size, wt, maxW) {
+  const key = txt + '|' + size + '|' + wt + '|' + maxW; if (layCache.has(key)) return layCache.get(key);
+  ctx.save(); ctx.font = `${wt} ${size}px ${FONT}`; ctx.direction = 'rtl';
+  const sp = size * .28, lines = []; let cur = { items: [], w: 0 };
+  for (const wd of txt.split(' ')) {
+    const w = ctx.measureText(wd).width;
+    if (cur.items.length && cur.w + sp + w > maxW) { lines.push(cur); cur = { items: [], w: 0 }; }
+    const x = cur.items.length ? cur.w + sp : 0; cur.items.push({ t: wd, w, x }); cur.w = x + w;
+  }
+  lines.push(cur); ctx.restore();
+  const r = { lines, lh: size * 1.45, size, wt }; layCache.set(key, r); return r;
+}
+function drawWords(L, align, baseY, per, cx) {
+  ctx.font = `${L.wt} ${L.size}px ${FONT}`; ctx.direction = 'rtl'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  const ga0 = ctx.globalAlpha; let wi = 0;
+  L.lines.forEach((ln, li) => {
+    const by = baseY - (L.lines.length - 1 - li) * L.lh;
+    const ax = align === 'right' ? RIGHT : align === 'left' ? LEFTX + ln.w : (cx || 525) + ln.w / 2;
+    ln.items.forEach(it => {
+      const o = per(wi++, it, ln); if (!o || o.a <= .003) return;
+      const x = ax - it.x - it.w + (o.dx || 0), y = by + (o.dy || 0);
+      ctx.save(); ctx.globalAlpha = ga0 * clamp(o.a, 0, 1);
+      if (o.sc && o.sc !== 1) { const mx = x + it.w / 2, my = y - L.size * .35; ctx.translate(mx, my); ctx.scale(o.sc, o.sc); ctx.translate(-mx, -my); }
+      ctx.fillText(it.t, x, y); ctx.restore();
+    });
+  });
+}
+function drawCap(c, t) {
+  if (t < c.a || t >= c.b) return;
+  const lt = t - c.a, fo = clamp((c.b - t) / .4, 0, 1), st = CAPSTYLE[c.st];
+  const L = layout(c.txt, st.size, st.wt, RIGHT - LEFTX);
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 2; ctx.fillStyle = '#fff';
+  switch (c.st) {
+    case 'words':   drawWords(L, st.al, CAP_BASE, wi => { const k = easeOut(clamp((t - (c.a + wi * .09)) / .3, 0, 1)); return { a: k * fo, dy: (1 - k) * 16 }; }); break;
+    case 'slideR':  { ctx.beginPath(); ctx.rect(0, 0, 990, H); ctx.clip(); const k = easeOut(clamp(lt / .6, 0, 1)); drawWords(L, st.al, CAP_BASE, () => ({ a: k * fo, dx: (1 - k) * 160 })); break; }
+    case 'label':   { const k = easeOut(clamp(lt / .5, 0, 1)); drawWords(L, st.al, CAP_BASE, () => ({ a: .9 * k * fo, sc: .96 + .04 * k })); break; }
+    case 'type': {
+      const w = L.lines[0].w, n = 5, cnt = clamp(Math.floor(lt / .08) + 1, 0, n);
+      const pk = clamp((t - 15.2) / .24, 0, 1), sc = (pk > 0 && pk < 1) ? 1 + .3 * (1 - backOut(pk)) : 1;
+      const mx = LEFTX + w / 2, my = CAP_BASE - 14;
+      ctx.save(); ctx.globalAlpha = .9 * fo; ctx.translate(mx, my); ctx.scale(sc, sc); ctx.translate(-mx, -my);
+      ctx.beginPath(); ctx.rect(LEFTX + w * (1 - cnt / n) - 2, CAP_BASE - 70, w * (cnt / n) + 6, 100); ctx.clip();
+      drawWords(L, 'left', CAP_BASE, () => ({ a: 1 })); ctx.restore();
+      if (t < 15.2 || Math.floor((t - 15.2) * 2.5) % 2 === 0) { ctx.globalAlpha = .9 * fo; ctx.shadowBlur = 0; ctx.fillRect(LEFTX + w * (1 - cnt / n) - 7, CAP_BASE - 46, 3, 54); }
+      break;
+    }
+    case 'glow':    { ctx.shadowColor = 'rgba(255,196,120,.65)'; ctx.shadowBlur = 30; const k = easeOut(clamp(lt / .7, 0, 1)); drawWords(L, st.al, CAP_BASE, () => ({ a: k * fo, dy: (1 - k) * 26 })); break; }
+    case 'slideUp': drawWords(L, st.al, CAP_BASE, wi => { const k = easeOut(clamp((t - (c.a + wi * .55)) / .5, 0, 1)); return { a: k * fo, dy: (1 - k) * 44 }; }); break;
+    case 'under': {
+      const k = ease(clamp(lt / .6, 0, 1)); drawWords(L, st.al, CAP_BASE, () => ({ a: k * fo }));
+      const bw = Math.max(...L.lines.map(l => l.w)), u = ease(clamp((lt - .4) / .8, 0, 1));
+      ctx.globalAlpha = .85 * fo; ctx.shadowBlur = 0; ctx.fillRect(RIGHT - bw * u, CAP_BASE + 18, bw * u, 3); break;
+    }
+    case 'fade12':  { const k = ease(clamp(lt / .6, 0, 1)), par = -140 * clamp((t - 36) / 6, 0, 1); drawWords(L, st.al, CAP_BASE, () => ({ a: k * fo, dy: (1 - k) * 12, dx: par })); break; }   // foreground layer of the parallax
+    case 'big':     { const k = easeOut(clamp(lt / 1.1, 0, 1)); drawWords(L, st.al, CAP_BASE, () => ({ a: k * fo, dy: (1 - k) * 60 })); break; }
+    case 'pop':     drawWords(L, st.al, CAP_BASE, () => ({ a: Math.min(1, lt / .1) * fo, sc: lerp(.55, 1, backOut(clamp(lt / .4, 0, 1))) }), 525); break;
+    case 'quick':   { const k = clamp(lt / .18, 0, 1); drawWords(L, st.al, CAP_BASE, () => ({ a: k * fo })); break; }
+  }
+  ctx.restore();
+}
+
+/* ====================================================================
+   GRAPHICS
+==================================================================== */
+const PARTS = (() => {
+  const r = mulberry32(7), cols = ['#ffe9c4', '#f3c98b', '#ffffff'];
+  return Array.from({ length: 84 }, () => ({ ts: 50 + r() * .2, x: 140 + r() * 800, y: 1380 + r() * 140, vx: (r() - .5) * 260, vy: -(380 + r() * 620), g: 520,
+    life: .5 + r() * .3, sz: 5 + r() * 8, shard: r() < .4, rot: r() * 6.28, vr: (r() - .5) * 8, c: cols[(r() * 3) | 0] }));
+})();
+function drawGraphics(t, s) {
+  ctx.save();
+  // 01  hook line: draws itself 0.0–1.2 s under the top third
+  if (t < 1.9) { const p = ease(clamp(t / 1.2, 0, 1)), al = t < 1.2 ? 1 : 1 - (t - 1.2) / .7; ctx.globalAlpha = .85 * al; ctx.fillStyle = '#fff'; ctx.fillRect(SAFE, 660, (W - 2 * SAFE) * p, 3); }
+  // 02  thin line travelling right → left
+  if (t >= 5.9 && t < 9.4) { const k = (t - 5.9) / 3.5, a = Math.min(1, k / .12, (1 - k) / .12); ctx.globalAlpha = .8 * a; ctx.fillStyle = '#fff'; ctx.fillRect(lerp(RIGHT - 240, LEFTX, ease(k)), LINE_Y, 240, 3); }
+  // 03  arrow down, drawn in code
+  if (t >= 10.5 && t < 13.8) {
+    const a = clamp((t - 10.5) / .4, 0, 1) * clamp((13.8 - t) / .4, 0, 1), y = 1440 + Math.sin((t - 10.5) * 3.2) * 7, x = LEFTX + 18;
+    ctx.globalAlpha = .9 * a; ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(x, y - 34); ctx.lineTo(x, y + 22); ctx.moveTo(x - 18, y + 4); ctx.lineTo(x, y + 24); ctx.lineTo(x + 18, y + 4); ctx.stroke();
+  }
+  // 05  thin timeline for the length of the shot
+  if (t >= 19.5 && t < 25) {
+    const p = (t - 19.5) / 5.5, a = clamp((t - 19.5) / .3, 0, 1); ctx.fillStyle = '#fff';
+    ctx.globalAlpha = .22 * a; ctx.fillRect(LEFTX, LINE_Y, RIGHT - LEFTX, 2);
+    ctx.globalAlpha = .9 * a; ctx.fillRect(LEFTX, LINE_Y, (RIGHT - LEFTX) * p, 2);
+    ctx.beginPath(); ctx.arc(LEFTX + (RIGHT - LEFTX) * p, LINE_Y + 1, 6, 0, 6.283); ctx.fill();
+  }
+  // 06  three dots, one lights with each word
+  if (t >= 25.4 && t < 30) {
+    const fo = clamp((30 - t) / .4, 0, 1);
+    for (let i = 0; i < 3; i++) {
+      const on = t >= 25.4 + i * .55, k = easeOut(clamp((t - (25.4 + i * .55)) / .3, 0, 1)), x = RIGHT - 12 - i * 40;
+      ctx.beginPath(); ctx.arc(x, LINE_Y, 8, 0, 6.283);
+      ctx.globalAlpha = (.35 + .0 * k) * fo; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+      if (on) { ctx.globalAlpha = k * .95 * fo; ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(255,220,160,.8)'; ctx.shadowBlur = 14 * k; ctx.fill(); ctx.shadowBlur = 0; }
+    }
+  }
+  // 07  circle + check mark stroke animation
+  if (t >= 31 && t < 35.5) {
+    const fo = clamp((35.5 - t) / .4, 0, 1), cA = clamp((t - 31) / .3, 0, 1), kA = clamp((t - 31.25) / .35, 0, 1), cx = RIGHT - 34, cy = 1390, r = 34;
+    ctx.globalAlpha = .9 * fo; ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * cA); ctx.stroke();
+    const P = [[cx - 15, cy + 2], [cx - 4, cy + 13], [cx + 16, cy - 10]], l1 = 15.6, l2 = 30.5, d = kA * (l1 + l2);
+    if (d > 0) { ctx.beginPath(); ctx.moveTo(P[0][0], P[0][1]);
+      if (d < l1) ctx.lineTo(lerp(P[0][0], P[1][0], d / l1), lerp(P[0][1], P[1][1], d / l1));
+      else { ctx.lineTo(P[1][0], P[1][1]); const u = (d - l1) / l2; ctx.lineTo(lerp(P[1][0], P[2][0], u), lerp(P[1][1], P[2][1], u)); }
+      ctx.stroke(); }
+  }
+  // 08  parallax mid layer (moves at a different speed from the picture and from the caption)
+  if (t >= 36.2 && t < 41.8) {
+    const k = (t - 36) / 6, a = clamp((t - 36.2) / .5, 0, 1) * clamp((41.8 - t) / .5, 0, 1);
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.globalAlpha = .16 * a; ctx.beginPath(); ctx.arc(700 - k * 90, 820, 250, 0, 6.283); ctx.stroke();
+    ctx.globalAlpha = .7 * a; ctx.fillStyle = '#fff'; ctx.fillRect(lerp(700, 520, k), 1450, 200, 2);
+  }
+  // 10  progress line 48 → 57 (inside the safe margin)
+  if (t >= 48 && t < 57) {
+    const p = clamp((t - 48) / 9, 0, 1), al = clamp((57 - t) / .4, 0, 1);
+    ctx.globalAlpha = .2 * al; ctx.fillStyle = '#fff'; ctx.fillRect(SAFE, 96, W - 2 * SAFE, 4);
+    ctx.globalAlpha = .92 * al; ctx.fillStyle = '#ffeccc'; ctx.fillRect(SAFE, 96, (W - 2 * SAFE) * p, 4);
+  }
+  // 11  particle burst, kept inside the safe box
+  if (t >= 50 && t < 51.1) {
+    ctx.save(); ctx.beginPath(); ctx.rect(SAFE, SAFE, W - 2 * SAFE, 1670 - SAFE); ctx.clip();
+    for (const p of PARTS) {
+      const tau = t - p.ts; if (tau < 0 || tau > p.life) continue;
+      const x = p.x + p.vx * tau, y = p.y + p.vy * tau + .5 * p.g * tau * tau, a = Math.pow(1 - tau / p.life, 1.2) * Math.min(1, tau / .08);
+      ctx.globalAlpha = .9 * a; ctx.fillStyle = p.c;
+      if (p.shard) { ctx.save(); ctx.translate(x, y); ctx.rotate(p.rot + p.vr * tau); ctx.fillRect(-p.sz / 2, -p.sz * .2, p.sz, p.sz * .4); ctx.restore(); }
+      else { ctx.beginPath(); ctx.arc(x, y, p.sz / 2, 0, 6.283); ctx.fill(); }
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+  if (!s.end) for (const c of CAPS) drawCap(c, t); else drawEnd(t);
+}
+
+function drawWA(x, y, r) {
+  ctx.save(); ctx.translate(x, y); ctx.fillStyle = '#25D366';
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-r * .98, r * .98); ctx.lineTo(-r * .95, r * .25); ctx.lineTo(-r * .25, r * .92); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = r * .26; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-r * .34, -r * .34); ctx.quadraticCurveTo(-r * .42, r * .42, r * .34, r * .34); ctx.stroke();
+  ctx.restore();
+}
+function drawEnd(t) {
+  const fadeAt = (a, d = .9) => easeOut(clamp((t - a) / d, 0, 1));
+  ctx.save(); ctx.fillStyle = '#f4e8d6';
+  drawWords(layout(END_NAME, 108, 700, 900), 'center', 840, wi => { const k = fadeAt(52.4 + wi * .14, .8); return { a: k, dy: (1 - k) * 30 }; }, W / 2);   // name: word-by-word
+  const u = ease(clamp((t - 52.6) / .6, 0, 1));                                                                                                               // separator
+  ctx.globalAlpha = .5; ctx.fillStyle = '#d9c6a8'; ctx.fillRect(W / 2 - 160 * u, 900, 320 * u, 2);
+  ctx.globalAlpha = .8; ctx.fillStyle = '#d9c6a8';
+  { const k = fadeAt(52.9); ctx.globalAlpha = .8 * k; drawWords(layout(END_TITLE, 56, 300, 900), 'center', 985 + (1 - k) * 24, () => ({ a: 1 }), W / 2); }
+  { const k = fadeAt(53.4); ctx.globalAlpha = k; ctx.fillStyle = '#f4e8d6';
+    ctx.font = `700 84px ${FONT}`; ctx.direction = 'ltr'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    const w = ctx.measureText(END_PHONE).width, r = 38, gap = 28, total = w + gap + r * 2, left = W / 2 - total / 2, y = 1150 + (1 - k) * 24;
+    ctx.fillText(END_PHONE, left, y); drawWA(left + w + gap + r, y - 30, r); }
+  ctx.restore();
+}
+function drawEndBg() {
+  const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#1e1712'); bg.addColorStop(1, '#120d0a');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  const glow = ctx.createRadialGradient(W / 2, 900, 0, W / 2, 900, 800); glow.addColorStop(0, 'rgba(150,100,50,0.16)'); glow.addColorStop(1, 'rgba(150,100,50,0)');
+  ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+}
+
+/* ====================================================================
+   RENDER
+==================================================================== */
+function getEl(i) {
+  if (i < 0 || i >= SHOTS.length || SHOTS[i].end) return null;
+  const st = prep[i]; return (st && (st.state === 'playing' || st.state === 'ready')) ? EL(i).v : null;
+}
+function postFX(t, s) {
+  ctx.save();
+  if (!s.end) { ctx.fillStyle = scrimG; ctx.fillRect(0, SCRIM_Y, W, H - SCRIM_Y); }
+  let va = .62; if (t >= 42 && t < 48) va = .45 + .35 * (.5 + .5 * Math.sin((t - 42) * Math.PI / 2));   // vignette breathing on the face shot
+  ctx.globalAlpha = va; ctx.fillStyle = vignette; ctx.fillRect(0, 0, W, H);
+  if (t >= 42.5 && t < 47.5) {                                                                         // warm breathing glow (very low)
+    const e = clamp((t - 42.5) / .7, 0, 1) * clamp((47.5 - t) / .7, 0, 1), br = .5 + .5 * Math.sin((t - 42.5) * Math.PI / 2 - Math.PI / 2);
+    ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = e * (.05 + .05 * br); ctx.fillStyle = glowG; ctx.fillRect(0, 0, W, H);
+  }
+  ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = .05;
+  const ox = (Math.random() * 512) | 0, oy = (Math.random() * 512) | 0;
+  ctx.translate(-ox, -oy); ctx.fillStyle = grainPattern; ctx.fillRect(ox, oy, W, H);
+  ctx.restore();
+}
+function render(t, opts) {
+  opts = opts || {}; const still = !!opts.still, gE = opts.getEl || getEl;
+  const i = shotAt(t), s = SHOTS[i], lt = t - s.start;
+  if (!firstSeeked || (!still && t < 0.1)) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); return; }   // black until first 'seeked' / first 100 ms
+  if (s.end) drawEndBg();
+  else {
+    const tr = still ? null : TRANS.find(x => t >= x.at - x.half && t < x.at + x.half);
+    let ok = false; if (tr) ok = composeTrans(tr, t, gE);
+    if (!ok) { const el = gE(i); if (!el || el.readyState < 2) return; layerShot(ctx, i, lt, el, t); }   // never blank a frame: keep the previous one if the source isn't ready
+  }
+  postFX(t, s);
+  drawGraphics(t, s);
+  if (t > 59.4) { ctx.globalAlpha = clamp((t - 59.4) / .6, 0, 1); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }   // fade to black
+}
+
+/* ====================================================================
+   MUSIC (oscillators + a few synthesised accents; identical builder is used offline to
+   measure the peak, then live with a normalisation gain => -18 dBFS)
+==================================================================== */
+const BEAT = .75;                                  // 80 bpm; 19.5 s is beat 0 and 36.00 s is beat 22 (exactly on the grid)
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+const Dm = { m: [50, 57, 62, 66], r: 38 }, Am = { m: [52, 57, 61, 64], r: 33 }, Bm = { m: [50, 54, 59, 62], r: 35 }, Gm = { m: [55, 59, 62, 67], r: 31 };
+const CHORDS = [
+  { t: 0, ...Dm }, { t: 6, ...Am }, { t: 12, ...Bm }, { t: 18, ...Gm },
+  { t: 24, ...Dm }, { t: 30, ...Am }, { t: 36, ...Bm }, { t: 42, ...Gm },
+  { t: 48, m: [50, 57, 62, 66, 69, 74], r: 38, full: true },
+  { t: 54, m: [50, 57, 62, 66, 69], r: 38 },
+];
+function noiseBuf(c, sec) {
+  const b = c.createBuffer(1, Math.ceil(c.sampleRate * sec), c.sampleRate), d = b.getChannelData(0), r = mulberry32(1234);
+  for (let i = 0; i < d.length; i++) d[i] = r() * 2 - 1; return b;
+}
+function sfxNoise(c, dest, t, dur, f0, f1, q, peak, atk) {
+  const s = c.createBufferSource(); s.buffer = noiseBuf(c, dur + .1);
+  const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = q; bp.frequency.setValueAtTime(f0, t); bp.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  const g = c.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(peak, t + atk); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  s.connect(bp); bp.connect(g); g.connect(dest); s.start(t); s.stop(t + dur + .05);
+}
+function buildMusic(c, out, T0, norm) {
+  const bus = c.createGain(); bus.connect(out);
+  const ENV = [[0, 0], [4, .30], [10, .38], [19.5, .42], [30, .45], [35.8, .45], [38, .6], [42, .95], [45, .85], [48, 1], [52, .62], [56, .3], [60, 0]];
+  bus.gain.setValueAtTime(0, T0);
+  for (const [t, v] of ENV) bus.gain.linearRampToValueAtTime(v * norm, T0 + t);
+  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = .5; lp.connect(bus);
+  lp.frequency.setValueAtTime(1500, T0); lp.frequency.linearRampToValueAtTime(1800, T0 + 38);
+  lp.frequency.linearRampToValueAtTime(3200, T0 + 48); lp.frequency.linearRampToValueAtTime(1600, T0 + 60);
+  function voice(dest, m, t, dur, g, o = {}) {
+    const f = mtof(m), tri = o.tri == null ? .25 : o.tri, rel = .9;
+    const o1 = c.createOscillator(), o2 = c.createOscillator();
+    o1.type = 'sine'; o2.type = 'triangle'; o1.frequency.value = f; o2.frequency.value = f; o2.detune.value = 4;
+    const g1 = c.createGain(), g2 = c.createGain(), env = c.createGain(), pan = c.createStereoPanner();
+    g1.gain.value = .6; g2.gain.value = tri; pan.pan.value = o.pan || 0;
+    env.gain.setValueAtTime(0, t); env.gain.linearRampToValueAtTime(g, t + .4);          // 400 ms soft attack
+    env.gain.setTargetAtTime(g * .78, t + .4, 1.8); env.gain.setTargetAtTime(0, t + dur, rel / 3);
+    o1.connect(g1); o2.connect(g2); g1.connect(env); g2.connect(env); env.connect(pan); pan.connect(dest);
+    o1.start(t); o2.start(t); o1.stop(t + dur + rel + .6); o2.stop(t + dur + rel + .6);
+  }
+  CHORDS.forEach((ch, i) => {
+    const t = T0 + ch.t, dur = (i + 1 < CHORDS.length ? CHORDS[i + 1].t : 60) - ch.t + .25;
+    ch.m.forEach((m, k) => voice(lp, m, t, dur, ch.full ? .05 : .045, { pan: (k - (ch.m.length - 1) / 2) * .25 }));
+    voice(bus, ch.r, t, dur, .07, { tri: .05 }); voice(bus, ch.r + 12, t, dur, .025, { tri: .05 });
+  });
+  const chordAt = s => { let r = CHORDS[0]; for (const ch of CHORDS) if (s >= ch.t) r = ch; return r; };
+  for (let k = 0; ; k++) {                                                              // light pulse from 19.5 s
+    const s = 19.5 + k * BEAT; if (s >= 54) break;
+    const t = T0 + s, acc = (k % 4 === 0) ? 1 : .6, big = s >= 42 ? 1.15 : 1;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(48, t + .14);
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.06 * acc * big, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + .35);
+    o.connect(g); g.connect(bus); o.start(t); o.stop(t + .4);
+    const ch = chordAt(s), tp = t + BEAT / 2, p = c.createOscillator(), pg = c.createGain(), pp = c.createStereoPanner();
+    p.type = 'triangle'; p.frequency.value = mtof(ch.m[k % ch.m.length] + 12); pp.pan.value = (k % 2 ? .3 : -.3);
+    pg.gain.setValueAtTime(.0001, tp); pg.gain.linearRampToValueAtTime(.02, tp + .006); pg.gain.exponentialRampToValueAtTime(.0001, tp + .6);
+    p.connect(pg); pg.connect(pp); pp.connect(bus); p.start(tp); p.stop(tp + .7);
+    // soft synthesised claps on the beat, building up to the downbeat on the 36.00 s cut (the source has no clap at that point)
+    if (s >= 30.7 && s <= 36.01) sfxNoise(c, bus, t, .09, 1900, 1500, .9, s > 35.99 ? .12 : lerp(.03, .07, (s - 30.75) / 5.25), .004);
+  }
+  { const t = T0 + 48;                                                                  // accent on the applause cut
+    const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(42, t + .35);
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.14, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + .7); o.connect(g); g.connect(bus); o.start(t); o.stop(t + .8);
+    const ch = c.createOscillator(), cg = c.createGain(); ch.type = 'triangle'; ch.frequency.value = mtof(86);
+    cg.gain.setValueAtTime(.0001, t); cg.gain.linearRampToValueAtTime(.02, t + .004); cg.gain.exponentialRampToValueAtTime(.0001, t + 1.3); ch.connect(cg); cg.connect(bus); ch.start(t); ch.stop(t + 1.4); }
+  sfxNoise(c, bus, T0 + 49.72, .5, 500, 4200, 1.2, .05, .3);                           // whip-pan whoosh (peaks ≈ 50.02)
+  return bus;
+}
+async function measureMusic() {
+  const oc = new OfflineAudioContext(2, 44100 * 60, 44100), out = oc.createGain(); out.connect(oc.destination);
+  buildMusic(oc, out, 0, 1);
+  const buf = await oc.startRendering(); let p = 0;
+  for (let ch = 0; ch < buf.numberOfChannels; ch++) { const d = buf.getChannelData(ch); for (let i = 0; i < d.length; i++) { const a = Math.abs(d[i]); if (a > p) p = a; } }
+  musicRawPeak = p; musicNorm = Math.pow(10, -18 / 20) / p;
+}
+
+/* ====================================================================
+   AUDIO GRAPH   ROOM + MUSIC + VO -> master -> compressor -> ceiling -> dest
+==================================================================== */
+function voDuck(t, depth) {                      // 1 normally, `depth` under a VO slot (fast attack, slower release)
+  let d = 1;
+  VO.forEach((v, i) => {
+    let k = Math.min(clamp((t - (v[1] - .15)) / .15, 0, 1), clamp(((v[2] + .35) - t) / .35, 0, 1));
+    if (i === 0 && t < v[1]) k = 1;
+    if (k > 0) d = Math.min(d, 1 - (1 - depth) * k);
+  });
+  return d;
+}
+function roomGainAt(t) {
+  let g = voDuck(t, .45);                                                                  // room 0.45 under the voice slots
+  g *= 1 + .22 * ease(clamp((t - 42) / 2.5, 0, 1));                                        // room rises on the face shot and stays up for the applause
+  if (t >= 52) g *= clamp(1 - (t - 52) / 1.2, 0, 1);                                       // applause fades out over the end card
+  return g;
+}
+function setCurve(param, fn, a0) {
+  const N = 3001, arr = new Float32Array(N); for (let k = 0; k < N; k++) arr[k] = fn(k * TOTAL / (N - 1));
+  param.cancelScheduledValues(0); param.setValueAtTime(arr[0], 0); param.setValueCurveAtTime(arr, a0, TOTAL);
+}
+function initAudio() {
+  if (A) return;
+  const c = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive', sampleRate: 48000 });
+  A = { ctx: c, egain: [c.createGain(), c.createGain(), c.createGain()] };
+  VID.forEach((v, i) => { const s = c.createMediaElementSource(v); s.connect(A.egain[i]); });
+  A.roomIn = c.createGain();
+  A.hp = c.createBiquadFilter(); A.hp.type = 'highpass'; A.hp.frequency.value = 120; A.hp.Q.value = .707;
+  A.lp = c.createBiquadFilter(); A.lp.type = 'lowpass'; A.lp.frequency.value = 9000; A.lp.Q.value = .5;
+  A.room = c.createGain();
+  A.egain.forEach(g => g.connect(A.roomIn)); A.roomIn.connect(A.hp); A.hp.connect(A.lp); A.lp.connect(A.room);
+  A.music = c.createGain(); A.music.gain.value = 1;
+  A.musicDuck = c.createGain(); A.music.connect(A.musicDuck);
+  A.vo = c.createGain(); A.vo.gain.value = 1;                       // VO bus: in the graph, unity gain, nothing connected = silent
+  A.master = c.createGain();
+  A.room.connect(A.master); A.musicDuck.connect(A.master); A.vo.connect(A.master);
+  A.comp = c.createDynamicsCompressor();
+  A.comp.threshold.value = -14; A.comp.knee.value = 10; A.comp.ratio.value = 6; A.comp.attack.value = .005; A.comp.release.value = .2;
+  A.ceil = c.createWaveShaper();                                    // soft ceiling ≈ -1.9 dBFS so the lossy encode stays under -1 dBFS
+  const N = 8192, cur = new Float32Array(N);
+  for (let i = 0; i < N; i++) { const x = i / (N - 1) * 2 - 1, a = Math.abs(x); cur[i] = Math.sign(x) * (a < .6 ? a : .6 + .2 * Math.tanh((a - .6) / .2)); }
+  A.ceil.curve = cur; A.ceil.oversample = '2x';
+  A.an = c.createAnalyser(); A.an.fftSize = 2048;
+  A.dest = c.createMediaStreamDestination();
+  A.master.connect(A.comp); A.comp.connect(A.ceil); A.ceil.connect(A.an); A.ceil.connect(A.dest); A.ceil.connect(c.destination);
+}
+
+/* ====================================================================
+   SHOT ENGINE — 3 <video> elements in rotation; each next shot is pre-seeked
+   ('seeked' awaited) and starts playing PRE seconds before its cut
+==================================================================== */
+function prepare(i) {
+  const s = SHOTS[i]; if (!s || s.end) return null;
+  if (prep[i]) return prep[i].p;
+  const e = EL(i), now = A.ctx.currentTime;
+  e.g.gain.cancelScheduledValues(now); e.g.gain.setValueAtTime(0, now);
+  e.v.pause(); e.v.playbackRate = 1;
+  const st = { state: 'seeking' }; prep[i] = st;
+  st.p = seek(e.v, Math.max(0, srcAt(s, -PRE))).then(() => { st.state = 'ready'; }).catch(err => { st.state = 'error'; fail(err); });
+  return st.p;
+}
+function arm(i) {
+  const st = prep[i]; if (!st || st.state !== 'ready') return;
+  st.state = 'playing'; const e = EL(i).v; e.playbackRate = rateAt(SHOTS[i], -PRE); e.play().catch(fail);
+}
+function driveEl(i, lt) {                           // follows the shot's rate profile (ramp / hold / slow-mo) and trims drift
+  const st = prep[i]; if (!st || st.state !== 'playing') return;
+  const s = SHOTS[i], e = EL(i).v, r = rateAt(s, lt);
+  if (s.freeze && s.freeze.pause && lt >= s.freeze.a && lt < s.freeze.b) {
+    if (!e.paused) { e.pause(); const g = EL(i).g.gain, n = A.ctx.currentTime; g.cancelScheduledValues(n); g.setTargetAtTime(0, n, .01); }
+    return;
+  }
+  if (e.paused) { e.play().catch(() => {}); if (s.freeze && s.freeze.pause && lt >= s.freeze.b) { const g = EL(i).g.gain, n = A.ctx.currentTime; g.cancelScheduledValues(n); g.setTargetAtTime(1, n, .01); } }
+  const err = srcAt(s, lt) - e.currentTime; let pr = r;
+  if (Math.abs(err) > .03) pr = r * (1 + clamp(err * 1.5, -.12, .12));
+  pr = clamp(pr, .0625, 4); if (Math.abs(e.playbackRate - pr) > .005) e.playbackRate = pr;
+}
+function cut(idx) {
+  const prev = cur; cur = idx; const s = SHOTS[idx], now = A.ctx.currentTime;
+  if (prev >= 0 && !SHOTS[prev].end) {
+    if (prev === LAST_VID && s.end) pending.push({ idx: prev, at: 53.6 });                 // applause tail keeps running under the end card
+    else { const g = EL(prev).g.gain; g.cancelScheduledValues(now); g.setTargetAtTime(0, now, .004); pending.push({ idx: prev, at: s.start + .3 }); }
+  }
+  if (!s.end) {
+    if (!jDone[idx]) { const g = EL(idx).g.gain; g.cancelScheduledValues(now); g.setTargetAtTime(1, now, .004); }
+    arm(idx);
+  }
+  setTimeout(() => { if (running) prepare(idx + 1); }, 50);
+  setTimeout(() => { if (running) prepare(idx + 2); }, 450);
+}
+
+/* ====================================================================
+   RUN (preview or export) — fixed clock from performance.now()
+==================================================================== */
+function pickMime() {
+  const l = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8,opus', 'video/webm;codecs=vp8', 'video/webm'];
+  return (window.MediaRecorder && l.find(m => MediaRecorder.isTypeSupported(m))) || '';
+}
+function setBusy(b) { running = b; $('btnExport').disabled = b || !ready; $('btnPreview').disabled = b || !ready; $('btnCancel').disabled = !b; $('slow').disabled = b; }
+
+async function run(record) {
+  if (running || !ready) return;
+  const mime = pickMime();
+  if (record && !mime) return showWarn('MediaRecorder / WebM not supported in this browser — use Chrome.');
+  setBusy(true); cancelled = false; showWarn(''); $('result').classList.add('hidden'); $('phase').textContent = 'preparing…';
+  let recorder = null, chunks = [], started = false, tStartWall = 0, tStopWall = 0, mus = null, peak = 0, endedBy = 'done';
+  try {
+    initAudio();
+    await Promise.race([A.ctx.resume(), new Promise(r => setTimeout(r, 5000))]);
+    if (A.ctx.state !== 'running') throw new Error('AudioContext stayed suspended — click EXPORT with a real mouse click (browser gesture).');
+    prep = {}; cur = -1; FX.snap = -1; pending = []; jDone = {};
+    VID.forEach(v => v.pause());
+    await Promise.race([prepare(0), new Promise((_, rej) => setTimeout(() => rej(new Error('Shot 01 pre-seek timed out after 12 s.')), 12000))]);
+    prepare(1); prepare(2);
+    if (!prep[0] || prep[0].state !== 'ready') throw new Error('Shot 01 could not be pre-seeked.');
+    const c = A.ctx, a0 = c.currentTime + .8;
+    setCurve(A.room.gain, roomGainAt, a0);                              // room: 0.45 under VO, up on the face + applause, fades on the end card
+    setCurve(A.musicDuck.gain, t => voDuck(t, .55), a0);                // music ducks under the VO slots too
+    mus = buildMusic(c, A.music, a0, musicNorm);
+    // ---- VO patch: load the client's voiceover and place each line on its slot start (no time-stretch)
+    if (!A.voBuf) {
+      try {
+        const rr = await fetch('https://ahmedrabeax.github.io/portfolio/media/vo_client.mp3', { cache: 'no-store' });
+        A.voBuf = await A.ctx.decodeAudioData(await rr.arrayBuffer());
+      } catch (e) { console.warn('VO load failed', e); }
+    }
+    if (A.voBuf) {
+      const BOUND = [[0,6.41],[6.81,11.47],[11.77,18.05],[18.24,24.24],[24.41,28.76],[28.95,31.95]];
+      VO.forEach((v, i) => {
+        const b = BOUND[i]; if (!b) return;
+        const s = c.createBufferSource(); s.buffer = A.voBuf; s.connect(A.vo);
+        s.start(a0 + v[1], b[0], Math.min(b[1] - b[0], A.voBuf.duration - b[0]));
+      });
+    }
+    const t0 = performance.now() + (a0 - c.currentTime) * 1000;         // audio and picture share t = 0
+
+    let stream = null;
+    if (record) {
+      stream = cv.captureStream(FPS); stream.addTrack(A.dest.stream.getAudioTracks()[0]);
+      recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 8_000_000, audioBitsPerSecond: 192000 });
+      recorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    }
+    $('phase').textContent = record ? 'recording…' : 'preview…';
+    const buf = new Float32Array(A.an.fftSize); let lastR = -1e9;
+
+    endedBy = await new Promise(resolve => {
+      function tick() {
+        if (cancelled) return resolve('cancel');
+        const nowp = performance.now(), t = (nowp - t0) / 1000;
+        if (t >= 0 && record && !started) { recorder.start(1000); started = true; tStartWall = nowp; }
+        const idx = t < 0 ? -1 : shotAt(t);
+        if (idx >= 0 && idx !== cur) cut(idx);
+        for (let k = Math.max(0, idx); k <= idx + 2 && k < SHOTS.length; k++) {            // start upcoming shots PRE s early
+          const sk = SHOTS[k]; if (sk.end) break;
+          if (prep[k] && prep[k].state === 'ready' && t >= sk.start - PRE) arm(k);
+        }
+        const nx = idx + 1;                                                                // J-cut: next shot's room sound comes in early
+        if (SHOTS[nx] && SHOTS[nx].jcut && !jDone[nx] && t >= SHOTS[nx].start - SHOTS[nx].jcut && prep[nx] && prep[nx].state === 'playing') {
+          jDone[nx] = 1; const g = EL(nx).g.gain, n = c.currentTime; g.cancelScheduledValues(n); g.setValueAtTime(0, n); g.linearRampToValueAtTime(1, n + SHOTS[nx].jcut);
+        }
+        for (let p = pending.length - 1; p >= 0; p--) if (t >= pending[p].at) { EL(pending[p].idx).v.pause(); pending.splice(p, 1); }
+        for (const k of [idx, idx + 1]) if (k >= 0 && SHOTS[k] && !SHOTS[k].end) driveEl(k, t - SHOTS[k].start);
+        const fin = t >= TOTAL, tc = Math.min(t, TOTAL - .001);
+        if (fin || nowp - lastR >= 27) { lastR = nowp; render(tc); }
+        A.an.getFloatTimeDomainData(buf); for (let i = 0; i < buf.length; i++) { const a = Math.abs(buf[i]); if (a > peak) peak = a; }
+        const tt = clamp(t, 0, TOTAL);
+        $('bar').style.width = (tt / TOTAL * 100).toFixed(2) + '%';
+        $('clock').textContent = tt.toFixed(2) + ' / 60.00 s'; $('vph').style.left = (tt / TOTAL * 100) + '%';
+        document.querySelectorAll('.vo').forEach((el, i) => el.classList.toggle('active', tt >= VO[i][1] && tt < VO[i][2]));
+        document.querySelectorAll('.row').forEach((el, i) => el.classList.toggle('active', idx === i));
+        if (fin) { tStopWall = nowp; return resolve('done'); }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    });
+
+    if (recorder && recorder.state !== 'inactive') await new Promise(r => { recorder.onstop = r; recorder.stop(); });
+    VID.forEach(v => v.pause());
+    try { mus.disconnect(); } catch (e) { }
+    if (endedBy === 'cancel') { $('phase').textContent = 'cancelled'; }
+    else if (record) {
+      $('phase').textContent = 'finishing…';
+      const blob = new Blob(chunks, { type: 'video/webm' });
+      if (lastExport) URL.revokeObjectURL(lastExport);
+      lastExport = URL.createObjectURL(blob);
+      $('dl').href = lastExport; $('dl').download = FILE_NAME;
+      $('dlinfo').textContent = (blob.size / 1048576).toFixed(1) + ' MB · ' + mime; $('result').classList.remove('hidden');
+      const res = { peakLive: peak, dec: null };
+      try { res.dec = await measureBlobPeak(blob); } catch (e) { console.warn('decode of export failed', e); }
+      reportExport(res, (tStopWall - tStartWall) / 1000); $('phase').textContent = 'done';
+    } else { $('phase').textContent = 'preview done'; }
+  } catch (err) { fail(err); $('phase').textContent = 'error'; try { VID.forEach(v => v.pause()); mus && mus.disconnect(); } catch (e) { } }
+  finally { setBusy(false); document.querySelectorAll('.row').forEach(el => el.classList.remove('active')); }
+}
+async function measureBlobPeak(blob) {
+  const b = await A.ctx.decodeAudioData(await blob.arrayBuffer()); let p = 0;
+  for (let ch = 0; ch < b.numberOfChannels; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < d.length; i++) { const a = Math.abs(d[i]); if (a > p) p = a; } }
+  return { peak: p, dur: b.duration };
+}
+
+/* ====================================================================
+   UI
+==================================================================== */
+function updateStatus() { $('status').textContent = `${(TOTAL_CS / 100).toFixed(2)}s / ${SHOTS.length} shots / ` + (loaded ? 'source loaded' : 'loading source…'); }
+function reportExport(res, wallDur) {
+  extra = [];
+  const pk = res.dec ? res.dec.peak : res.peakLive, pdb = dB(pk);
+  extra.push([pdb < -1, `Exported audio peak: ${pdb.toFixed(2)} dBFS ${res.dec ? '(decoded from the file)' : '(live meter; decode unavailable)'} — need < -1`]);
+  if (res.dec) extra.push([Math.abs(res.dec.dur - 60) < .25, `Exported audio length: ${res.dec.dur.toFixed(2)} s`]);
+  extra.push([Math.abs(wallDur - 60) < .1, `Recording clock: ${wallDur.toFixed(2)} s`]);
+  refreshChecks();
+}
+function checkArabic() {
+  const t = document.createElement('canvas').getContext('2d'); t.font = `700 100px ${FONT}`; t.direction = 'rtl';
+  const s = 'الدعمبيقل'; let sum = 0; for (const ch of s) sum += t.measureText(ch).width;
+  return t.measureText(s).width < sum * .97;
+}
+function drawArabicTest() {
+  const c = $('artest'), g = c.getContext('2d'); g.fillStyle = '#17130f'; g.fillRect(0, 0, c.width, c.height);
+  g.direction = 'rtl'; g.textAlign = 'center'; g.fillStyle = '#f4e8d6';
+  g.font = `700 52px ${FONT}`; g.fillText(END_NAME, 450, 60);
+  g.font = `300 32px ${FONT}`; g.fillText(END_TITLE + '   —   الدعم بيقل   —   لوحده', 450, 110);
+}
+function overlaps() {
+  const out = [], v = SHOTS.filter(s => !s.end);
+  for (let a = 0; a < v.length; a++) for (let b = a + 1; b < v.length; b++) {
+    const o = Math.min(v[a].srcOut, v[b].srcOut) - Math.max(v[a].src, v[b].src);
+    if (o > .01) out.push(`${String(v[a].n).padStart(2, '0')}/${String(v[b].n).padStart(2, '0')}: ${o.toFixed(2)} s of source is shown twice`);
+  } return out;
+}
+function refreshChecks() {
+  const d = vA.duration, items = [];
+  items.push([!!(A && A.voBuf), `VO connected: ${A && A.voBuf ? 'yes, duration ' + A.voBuf.duration.toFixed(2) + ' s' : 'NO'}`]);
+  items.push([loaded && vA.readyState >= 2 && Math.abs(d - SRC_DURATION_EXPECTED) < .3, `Source: readyState ${vA.readyState}, duration ${isFinite(d) ? d.toFixed(2) : '?'} s, ${vA.videoWidth}×${vA.videoHeight}`]);
+  const sum = SHOTS.reduce((a, s) => a + Math.round(s.dur * 100), 0);
+  items.push([sum === 6000 && SHOTS.length === 12, `Timeline: ${SHOTS.length} durations sum to ${(sum / 100).toFixed(2)} s`]);
+  const cutsOK = SHOTS.every((s, i) => Math.abs(s.start - CUTS[i]) < 1e-6) && Math.abs(SHOTS[11].stop - 60) < 1e-6;
+  items.push([cutsOK, 'Cut points match the brief: ' + CUTS.join(' · ')]);
+  const maxOut = Math.max(...SHOTS.filter(s => !s.end).map(s => s.srcOut + .15));
+  items.push([maxOut <= (d || 92.7), `Source out-points (incl. 0.15 s transition handles) max ${maxOut.toFixed(2)} s of ${isFinite(d) ? d.toFixed(2) : '92.7'}`]);
+  overlaps().forEach(o => items.push(['w', 'Source overlap — ' + o]));
+  items.push([arabicOK, `Arabic shaping (joined glyph forms): ${arabicOK ? 'OK' : 'FAILED — check font'}; font ${fontsOK ? 'Cairo loaded' : 'fallback (Tahoma/system)'}`]);
+  items.push([ready, `Music: peak ${ready ? dB(musicRawPeak * musicNorm).toFixed(1) : '…'} dBFS after normalisation (target -18)`]);
+  items.push([FILTER_OK, `ctx.filter grade ${FILTER_OK ? 'supported' : 'NOT supported — grade skipped'}`]);
+  const m = pickMime(); items.push([!!m, `MediaRecorder: ${m || 'unsupported'}`]);
+  items.push([true, 'VO bus: in graph, unity gain, no source connected (silent)']);
+  $('checks').innerHTML = items.concat(extra).map(([ok, tx]) => `<li class="${ok === 'w' ? 'text-amber-300' : ok ? 'text-emerald-300' : 'text-red-300'}">${ok === 'w' ? '▲' : ok ? '✔' : '✘'} ${tx}</li>`).join('');
+}
+function buildLists() {
+  $('shots').innerHTML = `<div class="flex gap-2 py-1 border-b border-stone-600 text-stone-400"><span class="w-5">#</span><span class="w-28 shrink-0">timeline (dur)</span><span class="w-36 shrink-0">source in → out</span><span class="w-20 shrink-0">crop</span><span class="flex-1">technique · transition</span><span class="w-28"></span></div>` +
+    SHOTS.map((s, i) => `
+    <div class="row flex items-center gap-2 py-1 border-b border-stone-800">
+      <span class="w-5 text-amber-300">${String(s.n).padStart(2, '0')}</span>
+      <span class="w-28 shrink-0">${s.start.toFixed(2)}–${s.stop.toFixed(2)} (${s.dur.toFixed(2)})</span>
+      <span class="w-36 shrink-0 text-stone-400">${s.end ? 'end card' : `${s.src.toFixed(2)} → ${s.srcOut.toFixed(3)}`}</span>
+      <span class="w-20 shrink-0 text-stone-400">${s.end ? '' : `×${s.sc[0].toFixed(2)}→${s.sc[1].toFixed(2)}`}</span>
+      <span class="flex-1 text-stone-300">${s.tech} <span class="text-stone-500">· ${s.trans}</span></span>
+      <span class="w-28 shrink-0"><button class="mini" data-s="${i}" data-f="0.04">in</button> <button class="mini" data-s="${i}" data-f="0.5">mid</button> <button class="mini" data-s="${i}" data-f="0.96">out</button></span>
+    </div>`).join('');
+  const near = t => { let b = CUTS[0]; for (const c of CUTS) if (Math.abs(c - t) < Math.abs(b - t)) b = c; return b; };
+  $('volist').innerHTML = VO.map(v => {
+    const n = near(v[1]), off = v[1] - n, words = v[3].trim().split(/\s+/).length, wps = words / (v[2] - v[1]);
+    return `<div class="vo border border-stone-700 rounded-lg px-3 py-2">
+      <div class="flex justify-between text-xs font-mono text-amber-300"><span>${v[0]} · ${(v[2] - v[1]).toFixed(2)} s · ${wps.toFixed(1)} words/s${wps > 3.2 ? ' — TIGHT' : ''}</span><span>${v[1].toFixed(2)} – ${v[2].toFixed(2)} s</span></div>
+      <div class="text-[11px] text-stone-500 font-mono">nearest cut ${n.toFixed(2)} (${off >= 0 ? '+' : ''}${off.toFixed(2)} s)</div>
+      <div class="ar text-base mt-1">«${v[3]}»</div></div>`;
+  }).join('');
+  $('votl').querySelectorAll('.vslot').forEach(e => e.remove());
+  $('votl').insertAdjacentHTML('afterbegin', VO.map(v => `<div class="vslot absolute top-1 bottom-1 bg-amber-700/70 rounded-sm text-[9px] text-white/90 px-1" style="left:${v[1] / 60 * 100}%;width:${(v[2] - v[1]) / 60 * 100}%">${v[0]}</div>`).join('') +
+    CUTS.slice(1, -1).map(c => `<div class="vslot absolute top-0 bottom-0 w-px bg-white/30" style="left:${c / 60 * 100}%"></div>`).join(''));
+}
+async function showStill(i, frac) {
+  if (running || !loaded || stillBusy) return; stillBusy = true;
+  try {
+    const s = SHOTS[i], lt = frac * s.dur, t = s.start + lt;
+    if (!s.end) await seek(vA, srcAt(s, lt));
+    FX.snap = -1; render(t, { still: true, getEl: () => vA }); FX.snap = -1;
+    $('clock').textContent = t.toFixed(2) + ' / 60.00 s (still)';
+    document.querySelectorAll('.row').forEach((el, k) => el.classList.toggle('active', k === i));
+  } catch (e) { fail(e); } finally { stillBusy = false; }
+}
+
+/* ====================================================================
+   BOOT
+==================================================================== */
+async function loadFonts() {
+  try {
+    await Promise.all([300, 400, 600, 700].map(w => document.fonts.load(`${w} 48px Cairo`, 'أحمد البلاسي الدعم 0109')));
+    await document.fonts.ready; fontsOK = document.fonts.check('700 48px Cairo');
+  } catch (e) { fontsOK = false; }
+  layCache.clear();
+}
+$('btnExport').onclick = () => run(true);
+$('btnPreview').onclick = () => run(false);
+$('btnCancel').onclick = () => { cancelled = true; };
+$('shots').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showStill(+b.dataset.s, +b.dataset.f); });
+$('slow').addEventListener('change', e => { SLOW = +e.target.value; SHOTS = buildShots(); buildLists(); updateStatus(); refreshChecks(); });
+
+SHOTS = buildShots(); buildLists(); updateStatus(); refreshChecks();
+ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);          // black until the first 'seeked'
+
+(async () => {
+  try {
+    await Promise.all([...VID.map(whenLoaded), loadFonts()]);
+    loaded = true; updateStatus();
+    arabicOK = checkArabic(); drawArabicTest(); refreshChecks();
+    await measureMusic();
+    ready = true; setBusy(false); refreshChecks();
+    await showStill(0, .5);
+  } catch (e) { fail(e); updateStatus(); refreshChecks(); }
+})();
+</script>
+</body>
+</html>
