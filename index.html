@@ -648,6 +648,23 @@ body.p-open .foot{padding-top:56px}
 .svc-mini li{position:relative;padding-inline-start:16px;font-size:14.5px;line-height:1.5;color:#2c2620}
 .svc-mini li::before{content:"";position:absolute;inset-inline-start:0;top:.6em;width:5px;height:5px;border-radius:50%;background:var(--or)}
 @media (max-width:640px){.svc-mini{grid-template-columns:1fr;gap:8px}}
+/* v29 — بطاقة منصّة بداية X (صورة الموقع + تفاصيلها) */
+.xcard{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);align-items:stretch;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;text-decoration:none;transition:border-color .25s,transform .25s,box-shadow .25s}
+.xcard:hover{border-color:rgba(232,84,28,.42);transform:translateY(-3px);box-shadow:0 22px 48px rgba(25,20,16,.12),0 0 0 1px rgba(232,84,28,.08)}
+.xcard-shot{display:block;background:#f7f2e9;align-self:stretch}
+.xcard-shot img{width:100%;height:100%;object-fit:cover;display:block}
+.xcard-body{display:flex;flex-direction:column;gap:11px;justify-content:center;padding:26px 28px}
+.xcard-tag{font-family:var(--d);font-size:12.5px;font-weight:700;color:var(--or2);letter-spacing:0}
+.xcard h3{font-size:23px;line-height:1.18}
+.xcard p{color:var(--mut);font-size:16px;line-height:1.7;margin:0}
+.xcard .chips{margin-top:2px}
+.xcard-url{font-family:var(--m);font-size:12.5px;letter-spacing:.06em;color:var(--or2);font-weight:700}
+.xcard:hover .xcard-url{color:var(--cream2)}
+.panel .xcard{grid-column:1/-1;margin:0 0 12px}
+.panel .xcard h3{font-size:20px}
+.panel .xcard p{font-size:15px;line-height:1.62}
+@media (max-width:900px){.xcard{grid-template-columns:1fr}.xcard-shot img{height:auto;aspect-ratio:16/10;object-fit:cover}.xcard-body{padding:20px 18px}}
+
 </style>
 <link rel="stylesheet" href="assets/v2.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Ahmed Rabea Hassan", "alternateName": "أحمد ربيع حسن", "url": "https://ahmedrabeax.github.io/portfolio/", "image": "https://ahmedrabeax.github.io/portfolio/ahmed.jpg", "jobTitle": "Video editor and AI video producer", "sameAs": ["https://www.youtube.com/@ahmedrabeax", "https://www.youtube.com/@timeforgestudio1", "https://www.instagram.com/ahmedrabeax.1", "https://www.linkedin.com/in/ahmed-rabea-a7a965394/", "https://github.com/ahmedrabeax"]}</script>
@@ -866,10 +883,15 @@ html[dir="ltr"] .adarrow svg{transform:scaleX(-1);animation-name:adnudgeL}
 <p>صفحات وتطبيقات ويب أبنيها بنفسي من التصميم للكود للنشر — دي أحدثها.</p>
 </div>
 <div class="grid g3" data-rv>
-<a class="card" href="https://bidaya-x.vercel.app/" target="_blank" rel="noopener" style="text-decoration:none">
-<h3>بداية X — أسئلة ومعلومات في كل المجالات</h3>
-<p>أكثر من 24 ألف سؤال في 25 تصنيفًا: رياضيات وعلوم وفضاء وتاريخ ورياضة وتكنولوجيا. مساعد ذكاء اصطناعي يشرح كل إجابة، تحدٍّ يومي، لوحة صدارة، تحدي أصدقاء، وتعمل بلا إنترنت كتطبيق على الموبايل.</p>
-<p class="mono" style="color:var(--mut)">bidaya-x.vercel.app ↗</p>
+<a class="xcard" href="https://bidaya-x.vercel.app/" target="_blank" rel="noopener" aria-label="بداية X — أسئلة وتحديات ثقافية على bidaya-x.vercel.app">
+<span class="xcard-shot"><img src="bidaya-card.webp" width="1600" height="1000" loading="lazy" decoding="async" alt="منصّة بداية X على الديسكتوب والموبايل: مكتبة التصنيفات والصفحة الرئيسية"></span>
+<span class="xcard-body">
+<span class="xcard-tag">منصّة ويب · من الفكرة للنشر</span>
+<h3>بداية X — أسئلة وتحديات ثقافية</h3>
+<p>25 قسمًا و«The Floor»، وأكثر من 24 ألف سؤال بالعربي، مع نقاط ومستويات، وسلسلة يومية، ودوري أسبوعي بترتيب المحافظات، وإعادة للأسئلة الغلط.</p>
+<ul class="chips"><li>25 قسمًا</li><li>+24 ألف سؤال</li><li>نقاط ومستويات</li><li>سلسلة يومية</li><li>دوري ومحافظات</li><li>إعادة الأسئلة الغلط</li><li>تطبيق على الموبايل</li></ul>
+<span class="xcard-url">bidaya-x.vercel.app ↗</span>
+</span>
 </a>
 </div>
 </div>
@@ -1822,4 +1844,5 @@ window.addEventListener('resize',function(){if(isOpen){stack.style.height=deckH(
 </script>
 </body>
 </html>
+
 
